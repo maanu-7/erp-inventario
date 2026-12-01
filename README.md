@@ -15,8 +15,8 @@ movimientos de stock (entrada / salida / ajuste), alertas de bajo mínimo y valo
 |---|---|---|
 | [@maanu-7](https://github.com/maanu-7) | A (categorías y productos) | Coordinación · Integración |
 | [@Pacitochocolatero](https://github.com/Pacitochocolatero) | B (movimientos de stock) | Calidad y documentación |
-| _Miembro 3_ | C (bajo mínimo, valoración, I8) | Datos · Integración con Compras |
-| _Miembro 4_ | D (estadísticas, CORS, Docker) | DevOps |
+| [@Oli358](https://github.com/Oli358) | C (bajo mínimo, valoración, I8) | Datos · Integración con Compras |
+| [@Drassxv](https://github.com/Drassxv) | D (estadísticas, CORS, Docker) | DevOps |
 
 ## Integraciones
 
