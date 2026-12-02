@@ -15,6 +15,21 @@ info:
     - JSON en camelCase, identificadores `Long`, fechas ISO-8601, importes con 2 decimales.
     - El stock **solo cambia mediante movimientos**: no se puede modificar `stockActual` con PUT.
     - Todos los errores usan el esquema `Error`.
+
+    **Datos semilla** (`data.sql`, apartado 4.6 de la guía; los precios son inventados por el grupo)
+
+    Categorías: 1 Informática · 2 Periféricos · 3 Papelería
+
+    | Id | SKU | Producto | Categoría | Stock | Mín. | Coste (€) | Venta (€) | IVA | Ubicación |
+    |---|---|---|---|---|---|---|---|---|---|
+    | 1 | PORT-001 | Portátil 15" | 1 Informática | 12 | 5 | 550.00 | 799.00 | 21 | A-01 |
+    | 2 | MON-024 | Monitor 24" | 2 Periféricos | 6 | 5 | 95.00 | 149.90 | 21 | A-03 |
+    | 3 | TEC-010 | Teclado | 2 Periféricos | 40 | 10 | 12.00 | 24.90 | 21 | B-01 |
+    | 4 | RAT-005 | Ratón inalámbrico | 2 Periféricos | 35 | 10 | 8.00 | 15.90 | 21 | B-02 |
+    | 5 | PAP-A4 | Folios A4 500 h. | 3 Papelería | 200 | 50 | 2.80 | 4.95 | 21 | C-01 |
+    | 6 | TON-HP | Tóner HP | 3 Papelería | 8 | 6 | 45.00 | 79.90 | 21 | C-02 |
+
+    Valoración inicial a precio de coste: **8 850,00 €** (301 unidades).
 servers:
   - url: http://localhost:8082
     description: Local / Docker (puerto publicado)
@@ -535,7 +550,7 @@ components:
       type: object
       properties:
         generadoEn: { type: string, format: date-time, example: '2026-11-17T10:15:30' }
-        valorTotal: { type: number, format: double, example: 8450.00 }
+        valorTotal: { type: number, format: double, example: 8850.00 }
         unidadesTotales: { type: integer, example: 301 }
         porCategoria:
           type: array
@@ -546,6 +561,10 @@ components:
               categoriaNombre: { type: string, example: Informática }
               unidades: { type: integer, example: 12 }
               valor: { type: number, format: double, example: 6600.00 }
+          example:
+            - { categoriaId: 1, categoriaNombre: Informática, unidades: 12, valor: 6600.00 }
+            - { categoriaId: 2, categoriaNombre: Periféricos, unidades: 81, valor: 1330.00 }
+            - { categoriaId: 3, categoriaNombre: Papelería, unidades: 208, valor: 920.00 }
 
     Estadisticas:
       type: object
@@ -559,7 +578,7 @@ components:
           example:
             - { clave: numProductos, etiqueta: Productos activos, valor: 6, unidad: '' }
             - { clave: productosBajoMinimo, etiqueta: Productos bajo mínimo, valor: 1, unidad: '' }
-            - { clave: valorStock, etiqueta: Valor del stock, valor: 8450.00, unidad: '€' }
+            - { clave: valorStock, etiqueta: Valor del stock, valor: 8850.00, unidad: '€' }
         series:
           type: array
           items: { $ref: '#/components/schemas/Serie' }
