@@ -26,6 +26,42 @@ movimientos de stock (entrada / salida / ajuste), alertas de bajo mínimo y valo
 | I4 | Compras → Inventario | `GET /api/productos/bajo-minimo` · `POST /api/movimientos` |
 | I8 | Inventario → Compras | `GET /api/catalogo?productoId=` |
 
+## Estado del proyecto
+
+_Última actualización: 2 de diciembre de 2026._
+
+### Sprint 0 · Análisis, diseño y contrato
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Repositorio, ramas y tablero de GitHub Projects | @maanu-7 | ✅ Hecho (falta moverlo a la organización de clase, #2) |
+| Roles comunicados al profesor | @maanu-7 | ✅ Hecho |
+| Contrato OpenAPI (`docs/openapi.yaml` + versión Word) | @maanu-7 · @Pacitochocolatero | 🔄 Terminado, en revisión (PR #17) |
+| Validar el contrato con G3 (Ventas) y G4 (Compras) y congelarlo | @Oli358 | ⏳ Pendiente (#6) |
+| Datos semilla (`data.sql`) | @Oli358 | 🔄 En revisión (PR #19) |
+| UML: diagrama de clases y de casos de uso | @maanu-7 | ✅ Hecho |
+| UML: diagrama de secuencia «Ventas registra una SALIDA» | @Pacitochocolatero | ⏳ Pendiente (#9) |
+| UML: diagrama de estados del stock | @Oli358 | 🔄 En revisión (PR #19) |
+| Análisis de ERPs: Odoo · SAP Business One · Dolibarr + comparativa | @Drassxv · @Pacitochocolatero · @Oli358 | ⏳ Pendiente (#10, #16, #11) |
+| Esqueleto del backend (Spring Boot) | @Drassxv | ⏳ Pendiente (#12) |
+| Esqueleto de la app Flutter | @Drassxv | ⏳ Pendiente (#13) |
+| `GlobalExceptionHandler` y `application.properties` | @Pacitochocolatero · @Drassxv | ⏳ Pendiente (#14) |
+
+El seguimiento diario está en el [tablero del proyecto](https://github.com/users/maanu-7/projects/1).
+
+## Documentación
+
+| Documento | Ubicación |
+|---|---|
+| Diagrama de clases | [`docs/uml/diagrama-clases.puml`](docs/uml/diagrama-clases.puml) · [imagen](docs/uml/diagrama-clases.png) |
+| Diagrama de casos de uso | [`docs/uml/diagrama-casos-uso.puml`](docs/uml/diagrama-casos-uso.puml) · [imagen](docs/uml/diagrama-casos-uso.png) |
+
+Los diagramas se escriben en PlantUML. Para regenerar las imágenes:
+
+```bash
+java -jar plantuml.jar -charset UTF-8 -tpng docs/uml/*.puml
+```
+
 ## Estructura del repositorio
 
 ```
