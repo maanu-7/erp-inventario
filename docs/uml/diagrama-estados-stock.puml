@@ -1,0 +1,41 @@
+@startuml diagrama-estados-stock
+!pragma layout smetana
+title Grupo 2 · Inventario — Estados del nivel de stock
+
+skinparam shadowing false
+hide empty description
+
+state "Normal" as Normal
+state "Bajo mínimo" as BajoMinimo
+state "Sin stock" as SinStock
+
+[*] --> SinStock : Alta del producto\n(stock = 0)
+
+SinStock --> BajoMinimo : ENTRADA o AJUSTE\n0 < stock < mínimo
+SinStock --> Normal : ENTRADA o AJUSTE\nstock >= mínimo
+
+BajoMinimo --> Normal : ENTRADA o AJUSTE\nstock >= mínimo
+BajoMinimo --> SinStock : SALIDA\nstock = 0
+BajoMinimo --> BajoMinimo : ENTRADA, SALIDA o AJUSTE\n0 < stock < mínimo
+
+Normal --> BajoMinimo : SALIDA\n0 < stock < mínimo
+Normal --> SinStock : SALIDA\nstock = 0
+Normal --> Normal : ENTRADA, SALIDA o AJUSTE\nstock >= mínimo
+
+SinStock --> SinStock : SALIDA rechazada\n409: stock insuficiente
+
+note right of SinStock
+  Una SALIDA nunca deja el stock en negativo:
+  si no hay existencias, se responde 409.
+  Los movimientos no se borran; los errores
+  se corrigen con un AJUSTE.
+end note
+
+legend right
+  **Estados**
+  Normal: stock >= stock mínimo
+  Bajo mínimo: 0 < stock < stock mínimo
+  Sin stock: stock = 0
+end legend
+
+@enduml
