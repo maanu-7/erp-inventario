@@ -37,7 +37,7 @@ _Última actualización: 10 de diciembre de 2026._
 | Repositorio, ramas y tablero de GitHub Projects | @maanu-7 | ✅ Hecho (falta moverlo a la organización de clase, #2) |
 | Roles comunicados al profesor | @maanu-7 | ✅ Hecho |
 | Contrato OpenAPI (`docs/openapi.yaml` + versión Word) | @maanu-7 · @Pacitochocolatero | ✅ Hecho (v1.0) |
-| Validar el contrato con G3 (Ventas) y G4 (Compras) y congelarlo | @Oli358 | 🔄 Ajustes de G3 y G4 en revisión (PR #24, #6) |
+| Validar el contrato con G3 (Ventas) y G4 (Compras) y congelarlo | @Oli358 | 🔄 Ajustes de G3 y G4 incorporados al contrato; falta subirlo a `erp-integracion/contratos/` y congelarlo (#6) |
 | Datos semilla (`data.sql`) | @Oli358 | ✅ Hecho |
 | UML: diagrama de clases y de casos de uso | @maanu-7 | ✅ Hecho |
 | UML: diagrama de secuencia «Ventas registra una SALIDA» | @Pacitochocolatero | 🔄 Hecho en su rama, falta el pull request (#9) |
