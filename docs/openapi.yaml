@@ -321,6 +321,8 @@ paths:
           `El producto MON-024 está inactivo y no admite movimientos`.
         - Si se repite `referenciaExterna` + `referenciaLinea` para el mismo producto y tipo,
           no se crea otro movimiento: se devuelve **200** con el movimiento existente.
+          La comprobación de idempotencia se hace **antes** de validar el stock: un reintento
+          con stock 0 devuelve 200 con el movimiento existente, no 409.
           Para SALIDA y ENTRADA de integraciones se recomienda enviar `referenciaLinea`.
           La implementación debe garantizar la unicidad de (`referenciaExterna`, `referenciaLinea`)
           cuando `referenciaLinea` esté presente.
@@ -367,7 +369,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Movimiento' }
         '200':
-          description: El movimiento ya existía para esa referencia y línea; no se duplica
+          description: El movimiento ya existía para esa referencia y línea; no se duplica, incluso con stock 0
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Movimiento' }
