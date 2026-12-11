@@ -37,19 +37,19 @@ _Última actualización: 11 de diciembre de 2026._
 | Repositorio, ramas y tablero de GitHub Projects | @maanu-7 | ✅ Hecho |
 | Roles comunicados al profesor | @maanu-7 | ✅ Hecho |
 | Contrato OpenAPI (`docs/openapi.yaml` + versión Word) | @maanu-7 · @Pacitochocolatero · @Oli358 | ✅ Hecho (v1.0 + ajustes G3/G4) |
-| Validar el contrato con G3 (Ventas) y G4 (Compras) y congelarlo | @Oli358 | 🔄 G3 aprobado; falta confirmación de G4, subirlo a `erp-integracion/contratos/` y congelarlo (#6) |
+| Validar el contrato con G3 (Ventas) y G4 (Compras) y congelarlo | @Oli358 | ✅ Contrato v1.0 congelado (G3 y G4 confirmados). El traslado a `erp-integracion/contratos/` se hará al final, cuando el profesor cree el repositorio común (#6) |
 | Datos semilla (`data.sql`) | @Oli358 | ✅ Hecho |
 | UML: diagrama de clases y de casos de uso | @maanu-7 | ✅ Hecho |
-| UML: diagrama de secuencia «Ventas registra una SALIDA» | @Pacitochocolatero | 🔄 PR #26 abierto, con cambios solicitados (idempotencia y mensaje de inactivo) |
+| UML: diagrama de secuencia «Ventas registra una SALIDA» | @Pacitochocolatero | ✅ Hecho (PR #26 fusionado; #9 cerrado) |
 | UML: diagrama de estados del stock | @Oli358 | ✅ Hecho |
 | Análisis de ERPs: Dolibarr + comparativa | @Oli358 | ✅ Hecho (PR #23 fusionado; #11 cerrado) |
 | Análisis de ERPs: Odoo | @Drassxv | ⏳ Pendiente (#10) |
-| Análisis de ERPs: SAP Business One | @Pacitochocolatero | ⏳ Pendiente (#16) |
+| Análisis de ERPs: SAP Business One | @Pacitochocolatero | ✅ Hecho (PR #28 fusionado; #16 cerrado) |
 | Esqueleto del backend (Spring Boot) | @Drassxv | 🔄 PR #22 abierto, con cambios solicitados (test/config) |
 | Esqueleto de la app Flutter | @Drassxv | ⏳ Pendiente (#13) |
 | `GlobalExceptionHandler` y `application.properties` | @Pacitochocolatero · @Drassxv | ⏳ Pendiente (#14) |
 
-**PRs abiertos:** #22 (esqueleto del backend) y #26 (diagrama de secuencia), ambos con cambios solicitados.
+**PRs abiertos:** #22 (esqueleto del backend), con cambios solicitados.
 
 El seguimiento diario está en el [tablero del proyecto](https://github.com/users/maanu-7/projects/1).
 
@@ -58,11 +58,12 @@ El seguimiento diario está en el [tablero del proyecto](https://github.com/user
 | Documento | Ubicación |
 |---|---|
 | Contrato de la API | [`docs/openapi.yaml`](docs/openapi.yaml) · [versión Word](docs/Contrato_API_Inventario.docx) |
-| Análisis de ERPs | [`docs/analisis/README.md`](docs/analisis/README.md) · [Dolibarr](docs/analisis/dolibarr.md) · [comparativa](docs/analisis/comparativa-erp.md) |
+| Análisis de ERPs | [`docs/analisis/README.md`](docs/analisis/README.md) · [Dolibarr](docs/analisis/dolibarr.md) · [SAP Business One](docs/analisis/sap-business-one.md) · [comparativa](docs/analisis/comparativa-erp.md) |
 | Datos semilla | [`docs/datos-semilla.md`](docs/datos-semilla.md) · [`data.sql`](inventario-service/src/main/resources/data.sql) |
 | Diagrama de clases | [`docs/uml/diagrama-clases.puml`](docs/uml/diagrama-clases.puml) · [imagen](docs/uml/diagrama-clases.png) |
 | Diagrama de casos de uso | [`docs/uml/diagrama-casos-uso.puml`](docs/uml/diagrama-casos-uso.puml) · [imagen](docs/uml/diagrama-casos-uso.png) |
 | Diagrama de estados del stock | [`docs/uml/diagrama-estados-stock.puml`](docs/uml/diagrama-estados-stock.puml) · [imagen](docs/uml/diagrama-estados-stock.png) |
+| Diagrama de secuencia | [`docs/uml/diagrama-secuencia.puml`](docs/uml/diagrama-secuencia.puml) · [imagen](docs/uml/diagrama-secuencia.png) |
 
 Los diagramas se escriben en PlantUML. Para regenerar las imágenes:
 
