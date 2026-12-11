@@ -26,6 +26,47 @@ movimientos de stock (entrada / salida / ajuste), alertas de bajo mínimo y valo
 | I4 | Compras → Inventario | `GET /api/productos/bajo-minimo` · `POST /api/movimientos` |
 | I8 | Inventario → Compras | `GET /api/catalogo?productoId=` |
 
+## Estado del proyecto
+
+_Última actualización: 10 de diciembre de 2026._
+
+### Sprint 0 · Análisis, diseño y contrato
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Repositorio, ramas y tablero de GitHub Projects | @maanu-7 | ✅ Hecho |
+| Roles comunicados al profesor | @maanu-7 | ✅ Hecho |
+| Contrato OpenAPI (`docs/openapi.yaml` + versión Word) | @maanu-7 · @Pacitochocolatero | ✅ Hecho (v1.0) |
+| Validar el contrato con G3 (Ventas) y G4 (Compras) y congelarlo | @Oli358 | 🔄 Ajustes de G3 y G4 incorporados al contrato; falta subirlo a `erp-integracion/contratos/` y congelarlo (#6) |
+| Datos semilla (`data.sql`) | @Oli358 | ✅ Hecho |
+| UML: diagrama de clases y de casos de uso | @maanu-7 | ✅ Hecho |
+| UML: diagrama de secuencia «Ventas registra una SALIDA» | @Pacitochocolatero | 🔄 Hecho en su rama, falta el pull request (#9) |
+| UML: diagrama de estados del stock | @Oli358 | ✅ Hecho |
+| Análisis de ERPs: Dolibarr + comparativa | @Oli358 | 🔄 En revisión (PR #23, #11) |
+| Análisis de ERPs: Odoo | @Drassxv | ⏳ Pendiente (#10) |
+| Análisis de ERPs: SAP Business One | @Pacitochocolatero | ⏳ Pendiente (#16) |
+| Esqueleto del backend (Spring Boot) | @Drassxv | 🔄 En revisión (PR #22, #12) |
+| Esqueleto de la app Flutter | @Drassxv | ⏳ Pendiente (#13) |
+| `GlobalExceptionHandler` y `application.properties` | @Pacitochocolatero · @Drassxv | ⏳ Pendiente (#14) |
+
+El seguimiento diario está en el [tablero del proyecto](https://github.com/users/maanu-7/projects/1).
+
+## Documentación
+
+| Documento | Ubicación |
+|---|---|
+| Contrato de la API | [`docs/openapi.yaml`](docs/openapi.yaml) · [versión Word](docs/Contrato_API_Inventario.docx) |
+| Datos semilla | [`docs/datos-semilla.md`](docs/datos-semilla.md) · [`data.sql`](inventario-service/src/main/resources/data.sql) |
+| Diagrama de clases | [`docs/uml/diagrama-clases.puml`](docs/uml/diagrama-clases.puml) · [imagen](docs/uml/diagrama-clases.png) |
+| Diagrama de casos de uso | [`docs/uml/diagrama-casos-uso.puml`](docs/uml/diagrama-casos-uso.puml) · [imagen](docs/uml/diagrama-casos-uso.png) |
+| Diagrama de estados del stock | [`docs/uml/diagrama-estados-stock.puml`](docs/uml/diagrama-estados-stock.puml) · [imagen](docs/uml/diagrama-estados-stock.png) |
+
+Los diagramas se escriben en PlantUML. Para regenerar las imágenes:
+
+```bash
+java -jar plantuml.jar -charset UTF-8 -tpng docs/uml/*.puml
+```
+
 ## Estructura del repositorio
 
 ```
