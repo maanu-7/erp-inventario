@@ -1,64 +1,88 @@
 @startuml diagrama-secuencia
-title Grupo 2 · Inventario — Secuencia: Registrar movimiento de stock (POST /api/movimientos)
+!pragma layout smetana
+title Grupo 2 · Inventario — Diagrama de secuencia: Ventas registra una SALIDA (I2)
 
 skinparam shadowing false
+skinparam sequenceMessageAlign center
 
-actor "Cliente\n(Flutter / Ventas I2 / Compras I4)" as Cliente
-participant "MovimientoController" as Controller
-participant "MovimientoService\n<<@Transactional>>" as Service
+actor "Ventas (G3)" as Ventas
+participant "MovimientoController" as Ctrl
+participant "MovimientoService\n(@Transactional)" as Svc
+participant "MovimientoStockRepository" as MovRepo
 participant "ProductoRepository" as ProdRepo
-participant "MovimientoRepository" as MovRepo
-database "inventario-db\n(MySQL)" as DB
+database "MySQL" as DB
 
-Cliente -> Controller : POST /api/movimientos\n(MovimientoRequest)
-activate Controller
+Ventas -> Ctrl : POST /api/movimientos\n(productoId, tipo=SALIDA, origen=VENTA, cantidad,\nreferenciaExterna, referenciaLinea)
+activate Ctrl
 
-Controller -> Service : registrarMovimiento(request)
-activate Service
+Ctrl -> Svc : registrarMovimiento(request)
+activate Svc
 
-Service -> ProdRepo : findById(productoId)
-activate ProdRepo
-ProdRepo -> DB : SELECT * FROM producto WHERE id = ?
-DB --> ProdRepo : Producto / vacío
-ProdRepo --> Service : Optional<Producto>
-deactivate ProdRepo
+' Comprobación de idempotencia antes de validar el stock
+Svc -> MovRepo : findByReferenciaExternaAndReferenciaLinea(\nreferenciaExterna, referenciaLinea)
+activate MovRepo
+MovRepo -> DB : SELECT movimiento_stock
+activate DB
+DB --> MovRepo : Optional<MovimientoStock>
+deactivate DB
+MovRepo --> Svc : Optional<MovimientoStock>
+deactivate MovRepo
 
-alt Producto no existe
-    Service --> Controller : ResourceNotFoundException
-    Controller --> Cliente : 404 Not Found (Error)
+alt Movimiento ya existe (idempotencia, incluso con stockActual = 0)
+  note right of Svc
+    No se valida ni se actualiza el stock.
+  end note
+  Svc --> Ctrl : Movimiento existente
+  Ctrl --> Ventas : 200 OK (Movimiento existente)
 
-else Producto inactivo (activo == false)
-    Service --> Controller : BusinessConflictException
-    Controller --> Cliente : 409 Conflict\n("No se permiten movimientos en producto inactivo")
+else No existe movimiento previo
+  Svc -> ProdRepo : findById(productoId)
+  activate ProdRepo
+  ProdRepo -> DB : SELECT producto
+  activate DB
+  DB --> ProdRepo : Optional<Producto>
+  deactivate DB
+  ProdRepo --> Svc : Optional<Producto>
+  deactivate ProdRepo
 
-else tipo == SALIDA y stockActual < cantidad
-    Service --> Controller : StockInsuficienteException
-    Controller --> Cliente : 409 Conflict\n("Stock insuficiente para SKU: disponible X, solicitado Y")
+  alt Producto no encontrado
+    Svc --> Ctrl : Producto no encontrado
+    Ctrl --> Ventas : 404 Not Found
 
-else Operación válida
-    note right of Service
-      ENTRADA / AJUSTE: nuevoStock = stockActual + cantidad
-      SALIDA: nuevoStock = stockActual - cantidad
-    end note
+  else Producto inactivo (activo == false)
+    Svc --> Ctrl : Producto inactivo
+    Ctrl --> Ventas : 409 Conflict\n("El producto {sku} está inactivo y no admite movimientos")
 
-    Service -> ProdRepo : save(producto con nuevoStock)
+  else Stock insuficiente (stockActual == 0 o stockActual < cantidad)
+    Svc --> Ctrl : Stock insuficiente
+    Ctrl --> Ventas : 409 Conflict\n("Stock insuficiente para {sku}: disponible X, solicitado Y")
+
+  else Stock suficiente (stockActual >= cantidad)
+    Svc -> Svc : stockResultante = stockActual - cantidad
+
+    Svc -> ProdRepo : save(producto)
     activate ProdRepo
     ProdRepo -> DB : UPDATE producto SET stock_actual = ?
+    activate DB
     DB --> ProdRepo : OK
-    ProdRepo --> Service : Producto actualizado
+    deactivate DB
+    ProdRepo --> Svc : Producto actualizado
     deactivate ProdRepo
 
-    Service -> MovRepo : save(movimiento con stockResultante)
+    Svc -> MovRepo : save(movimientoStock)
     activate MovRepo
-    MovRepo -> DB : INSERT INTO movimiento_stock (...)
-    DB --> MovRepo : Movimiento guardado
-    MovRepo --> Service : MovimientoStock
+    MovRepo -> DB : INSERT movimiento_stock
+    activate DB
+    DB --> MovRepo : OK
+    deactivate DB
+    MovRepo --> Svc : MovimientoStock
     deactivate MovRepo
 
-    Service --> Controller : MovimientoResponse
-    deactivate Service
-    Controller --> Cliente : 201 Created (MovimientoResponse)
-    deactivate Controller
+    Svc --> Ctrl : Movimiento creado
+    Ctrl --> Ventas : 201 Created (Movimiento con stockResultante)
+  end
 end
 
+deactivate Svc
+deactivate Ctrl
 @enduml
