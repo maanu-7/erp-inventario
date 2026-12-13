@@ -28,7 +28,7 @@ movimientos de stock (entrada / salida / ajuste), alertas de bajo mínimo y valo
 
 ## Estado del proyecto
 
-_Última actualización: 11 de diciembre de 2026._
+_Última actualización: 13 de diciembre de 2026._
 
 ### Sprint 0 · Análisis, diseño y contrato
 
@@ -43,13 +43,13 @@ _Última actualización: 11 de diciembre de 2026._
 | UML: diagrama de secuencia «Ventas registra una SALIDA» | @Pacitochocolatero | ✅ Hecho (PR #26 fusionado; #9 cerrado) |
 | UML: diagrama de estados del stock | @Oli358 | ✅ Hecho |
 | Análisis de ERPs: Dolibarr + comparativa | @Oli358 | ✅ Hecho (PR #23 fusionado; #11 cerrado) |
-| Análisis de ERPs: Odoo | @Drassxv | ⏳ Pendiente (#10) |
+| Análisis de ERPs: Odoo | @Drassxv | 🔄 PR #30 aprobado, pendiente de fusionar (#10) |
 | Análisis de ERPs: SAP Business One | @Pacitochocolatero | ✅ Hecho (PR #28 fusionado; #16 cerrado) |
-| Esqueleto del backend (Spring Boot) | @Drassxv | 🔄 PR #22 abierto, con cambios solicitados (test/config) |
-| Esqueleto de la app Flutter | @Drassxv | ⏳ Pendiente (#13) |
-| `GlobalExceptionHandler` y `application.properties` | @Pacitochocolatero · @Drassxv | ⏳ Pendiente (#14) |
+| Esqueleto del backend (Spring Boot) | @Drassxv | ✅ Hecho (PR #22 fusionado; #12 cerrado) |
+| Esqueleto de la app Flutter | @Drassxv | 🔄 PR #31 aprobado, pendiente de fusionar (#13) |
+| `GlobalExceptionHandler` y `application.properties` | @Pacitochocolatero · @Drassxv | 🔄 PR #32 abierto, con cambios solicitados (errores 400/404/405 y log) (#14) |
 
-**PRs abiertos:** #22 (esqueleto del backend), con cambios solicitados.
+**PRs de tareas abiertos:** #30 (análisis de Odoo) y #31 (esqueleto de Flutter), aprobados; #32 (gestión de errores y configuración), con cambios solicitados.
 
 El seguimiento diario está en el [tablero del proyecto](https://github.com/users/maanu-7/projects/1).
 
