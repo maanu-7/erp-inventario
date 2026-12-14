@@ -1,0 +1,24 @@
+meta {
+  name: Valoración
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/inventario/valoracion
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 OK", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Tiene valorTotal y porCategoria", function() {
+    const body = res.getBody();
+    expect(body).to.have.property("valorTotal");
+    expect(body).to.have.property("unidadesTotales");
+    expect(body.porCategoria).to.be.an("array");
+  });
+}

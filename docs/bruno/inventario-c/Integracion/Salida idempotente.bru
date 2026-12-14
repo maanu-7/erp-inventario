@@ -1,0 +1,39 @@
+meta {
+  name: Salida idempotente (I2)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/movimientos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "productoId": 2,
+    "tipo": "SALIDA",
+    "origen": "VENTA",
+    "cantidad": 5,
+    "motivo": "Prueba conjunta de idempotencia",
+    "referenciaExterna": "PV-2026-9999",
+    "referenciaLinea": "PV-2026-9999-1"
+  }
+}
+
+docs {
+  Prueba conjunta con G3. Ejecutar dos veces:
+  - La primera debe devolver 201.
+  - La segunda debe devolver 200 con el mismo movimiento y no volver a descontar stock, aunque el stock esté a 0.
+}
+
+tests {
+  test("201 la primera vez o 200 en el reintento", function() {
+    expect([200, 201]).to.include(res.getStatus());
+  });
+
+  test("Devuelve el stock resultante", function() {
+    expect(res.getBody().stockResultante).to.be.a("number");
+  });
+}

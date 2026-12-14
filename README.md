@@ -64,6 +64,7 @@ El seguimiento diario está en el [tablero del proyecto](https://github.com/user
 | Diagrama de casos de uso | [`docs/uml/diagrama-casos-uso.puml`](docs/uml/diagrama-casos-uso.puml) · [imagen](docs/uml/diagrama-casos-uso.png) |
 | Diagrama de estados del stock | [`docs/uml/diagrama-estados-stock.puml`](docs/uml/diagrama-estados-stock.puml) · [imagen](docs/uml/diagrama-estados-stock.png) |
 | Diagrama de secuencia | [`docs/uml/diagrama-secuencia.puml`](docs/uml/diagrama-secuencia.puml) · [imagen](docs/uml/diagrama-secuencia.png) |
+| Paquete C (bajo mínimo, valoración e I8) | [`docs/paquete-c/README.md`](docs/paquete-c/README.md) · [integración](docs/paquete-c/integracion.md) · [colección Bruno](docs/bruno/inventario-c/README.md) |
 
 Los diagramas se escriben en PlantUML. Para regenerar las imágenes:
 
@@ -81,7 +82,7 @@ erp-inventario/
 │   ├── uml/              # Diagramas (PlantUML + imagen)
 │   ├── analisis/         # Análisis de ERPs y comparativa
 │   ├── analisis.pdf      # Entregable con todos los análisis
-│   ├── bruno/            # Colección Bruno (paquete C, pendiente de integrar)
+│   ├── bruno/            # Colección Bruno (paquete C)
 │   ├── openapi.yaml      # Contrato de la API
 │   └── postman.json      # Pendiente si el profesor exige Postman
 ├── docker-compose.yml    # (Sprint 2)
