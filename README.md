@@ -90,7 +90,51 @@ erp-inventario/
 
 ## Cómo ejecutar
 
-_Se completará en el Sprint 1 (local) y Sprint 2 (Docker)._
+### Backend en local
+
+Necesitas **JDK 21 o superior** y **MySQL 8** en el puerto 3306. Maven no hace falta: lo descarga el propio proyecto.
+
+1. Crea la base de datos y su usuario (en MySQL Workbench, con `root`). Cambia `TU_CLAVE`:
+
+   ```sql
+   CREATE DATABASE inventario;
+   CREATE USER 'inventario'@'localhost' IDENTIFIED BY 'TU_CLAVE';
+   GRANT ALL PRIVILEGES ON inventario.* TO 'inventario'@'localhost';
+   ```
+
+2. Copia `.env.example` como `.env` en la raíz del repositorio y pon la misma contraseña en `DB_PASSWORD`. El `.env` no se sube a GitHub.
+
+3. Arranca el servicio desde `inventario-service/`:
+
+   ```powershell
+   .\mvnw.cmd spring-boot:run
+   ```
+
+   En Linux o macOS: `./mvnw spring-boot:run`.
+
+Al arrancar se crean las tablas y se cargan los [datos semilla](docs/datos-semilla.md). Si se reinicia, los datos no se duplican ni se pierden los cambios.
+
+| Qué | Dirección |
+|---|---|
+| Estado del servicio | <http://localhost:8082/actuator/health> |
+| Documentación de la API (Swagger) | <http://localhost:8082/swagger-ui.html> |
+| Productos | <http://localhost:8082/api/productos> |
+
+Los tests no necesitan MySQL: `.\mvnw.cmd test`.
+
+### Variables de entorno
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `DB_PASSWORD` | (obligatoria) | Contraseña del usuario de la base de datos |
+| `DB_USER` | `inventario` | Usuario de la base de datos |
+| `DB_HOST` | `localhost` | Servidor de MySQL |
+| `DB_PORT` | `3306` | Puerto de MySQL |
+| `DB_NAME` | `inventario` | Nombre de la base de datos |
+
+### Docker
+
+_Se completará en el Sprint 2._
 
 ## Flujo de trabajo con Git
 
