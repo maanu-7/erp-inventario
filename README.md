@@ -49,7 +49,7 @@ _Última actualización: 14 de diciembre de 2026._
 | Esqueleto de la app Flutter | @Drassxv | ✅ Hecho (PR #31 fusionado; #13 cerrado) |
 | `GlobalExceptionHandler` y `application.properties` | @Pacitochocolatero · @Drassxv | ✅ Hecho (PR #32 fusionado; #14 cerrado) |
 
-Todas las tareas de esta tabla están fusionadas en `develop`. Queda generar el entregable `docs/analisis.pdf` a partir de los análisis de ERPs.
+Todas las tareas de esta tabla están fusionadas en `develop`. El entregable con los análisis de ERPs es [`docs/analisis.pdf`](docs/analisis.pdf).
 
 El seguimiento diario está en el [tablero del proyecto](https://github.com/users/maanu-7/projects/1).
 
@@ -58,7 +58,7 @@ El seguimiento diario está en el [tablero del proyecto](https://github.com/user
 | Documento | Ubicación |
 |---|---|
 | Contrato de la API | [`docs/openapi.yaml`](docs/openapi.yaml) · [versión Word](docs/Contrato_API_Inventario.docx) |
-| Análisis de ERPs | [`docs/analisis/README.md`](docs/analisis/README.md) · [Odoo](docs/analisis/odoo.md) · [Dolibarr](docs/analisis/dolibarr.md) · [SAP Business One](docs/analisis/sap-business-one.md) · [comparativa](docs/analisis/comparativa-erp.md) |
+| Análisis de ERPs | [`docs/analisis.pdf`](docs/analisis.pdf) (entregable) · [`docs/analisis/README.md`](docs/analisis/README.md) · [Odoo](docs/analisis/odoo.md) · [Dolibarr](docs/analisis/dolibarr.md) · [SAP Business One](docs/analisis/sap-business-one.md) · [comparativa](docs/analisis/comparativa-erp.md) |
 | Datos semilla | [`docs/datos-semilla.md`](docs/datos-semilla.md) · [`data.sql`](inventario-service/src/main/resources/data.sql) |
 | Diagrama de clases | [`docs/uml/diagrama-clases.puml`](docs/uml/diagrama-clases.puml) · [imagen](docs/uml/diagrama-clases.png) |
 | Diagrama de casos de uso | [`docs/uml/diagrama-casos-uso.puml`](docs/uml/diagrama-casos-uso.puml) · [imagen](docs/uml/diagrama-casos-uso.png) |
@@ -80,6 +80,7 @@ erp-inventario/
 ├── docs/
 │   ├── uml/              # Diagramas (PlantUML + imagen)
 │   ├── analisis/         # Análisis de ERPs y comparativa
+│   ├── analisis.pdf      # Entregable con todos los análisis
 │   ├── bruno/            # Colección Bruno (paquete C, pendiente de integrar)
 │   ├── openapi.yaml      # Contrato de la API
 │   └── postman.json      # Pendiente si el profesor exige Postman

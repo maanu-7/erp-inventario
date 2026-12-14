@@ -65,13 +65,13 @@ Nuestro módulo **no pretende sustituir** a Odoo, SAP Business One ni Dolibarr. 
 ### Decisiones de diseño que sí tomamos
 
 - **Mínimo + propuesta de reposición:** seguimos la idea de Dolibarr y Odoo, pero la cantidad la calcula Compras.
-- **Movimientos inmutables:** los errores se corrigen con un AJUSTE, no borrando el movimiento. Es la misma idea de trazabilidad que ofrecen los tres ERP.
+- **Movimientos inmutables:** los errores se corrigen con otro movimiento (un AJUSTE si falta stock o una SALIDA manual si sobra), no borrando el original. Es la misma idea de trazabilidad que ofrecen los tres ERP.
 - **Valoración a coste:** suficiente para el cuadro de mando y para comparar con los datos semilla.
 - **Integración con Compras:** cada módulo es dueño de sus datos; Inventario no guarda proveedores, solo los consulta por API.
 
 ## 4. Conclusiones
 
-1. **Odoo** es el ERP con el módulo de inventario más completo y moderno: múltiples almacenes, ubicaciones, lotes, reservas, reglas de reposición, valoración FIFO/AVCO y una interfaz muy cuidada. Es también el más complejo de implantar.
+1. **Odoo** tiene un módulo de inventario muy completo y el más moderno de los tres: múltiples almacenes, ubicaciones, lotes, reservas, reglas de reposición, valoración FIFO/AVCO y una interfaz muy cuidada. A cambio, configurar todas sus funciones exige más tiempo que en Dolibarr.
 2. **SAP Business One** es la opción más robusta y corporativa: muy completo en inventario, compras, MRP y finanzas, con fuerte soporte y ecosistema de partners. Su coste y complejidad son los más altos.
 3. **Dolibarr** es el más cercano a nuestra filosofía: open source, modular, económico y con un módulo de stock suficiente para una pyme. Su interfaz y personalización son más limitadas que las de Odoo.
 4. **Nuestro módulo** cubre el flujo esencial de almacén de Meseta con una arquitectura de microservicios y un frontend Flutter. Es más simple que los tres ERP, pero también más ligero, comprensible y adaptado al alcance de la práctica.
