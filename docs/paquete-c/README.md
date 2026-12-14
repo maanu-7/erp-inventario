@@ -215,7 +215,7 @@ El grupo usa Bruno. Si para la entrega hiciera falta una colección Postman, se 
   (19 propios de C) en el **PR #49**.
 - Flutter de C: alertas, valoración y proveedores dentro de
   `inventario-app/inventario_app/` en el **PR #51**; `flutter analyze` sin errores
-  y **4 tests Dart**.
+  y **12 tests Dart**.
 - Integrado:
   - Entidades y CRUD del paquete A (#34 y #35).
   - `GlobalExceptionHandler` y configuración de #14.

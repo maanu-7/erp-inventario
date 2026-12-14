@@ -45,7 +45,10 @@ Hecho:
 - [x] `GlobalExceptionHandler` es el de #14; no se duplica.
 - [x] `CorsConfig` se deja para el paquete D (#43); C no lo incluye.
 - [x] `application.properties` es el de #14; C solo añade la URL de Compras
-      (`compras.service.url`, por defecto `http://localhost:8084`).
+      (`compras.service.url` según `COMPRAS_SERVICE_URL`, por defecto
+      `http://localhost:8084`) y `spring.jpa.open-in-view=false` para no retener
+      conexiones mientras se espera a Compras.
+- [x] `COMPRAS_SERVICE_URL` está documentada en `.env.example`.
 - [x] El formato de error es el de #14 (`exception/ErrorResponse`).
 
 ## 4. Conservar lo propio de C
@@ -92,7 +95,7 @@ Resultado del 14/12/2026:
 
 - [x] **55 tests Java** en verde en el PR #49 (19 propios de C y 36 del resto del módulo).
 - [x] `flutter analyze` sin errores en el PR #51.
-- [x] **4 tests Dart** en verde en el PR #51 (3 de C y el widget test del esqueleto).
+- [x] **12 tests Dart** en verde en el PR #51 (11 de C y el widget test del esqueleto).
 
 ## 7. Probar I8 contra Compras
 
