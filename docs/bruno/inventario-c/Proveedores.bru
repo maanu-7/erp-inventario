@@ -1,0 +1,31 @@
+meta {
+  name: Proveedores
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/productos/{{productoId}}/proveedores
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 OK", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Devuelve un array", function() {
+    expect(res.getBody()).to.be.an("array");
+  });
+
+  test("Si hay proveedores, tienen los campos de I8", function() {
+    const proveedores = res.getBody();
+    proveedores.forEach(function(proveedor) {
+      expect(proveedor).to.have.property("proveedorNombre");
+      expect(proveedor).to.have.property("precioCompra");
+      expect(proveedor).to.have.property("plazoEntregaDias");
+      expect(proveedor).to.have.property("preferente");
+    });
+  });
+}

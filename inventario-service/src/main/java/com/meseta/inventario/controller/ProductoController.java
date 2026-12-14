@@ -2,6 +2,7 @@ package com.meseta.inventario.controller;
 
 import com.meseta.inventario.dto.ProductoRequest;
 import com.meseta.inventario.dto.ProductoResponse;
+import com.meseta.inventario.dto.ProveedorProductoResponse;
 import com.meseta.inventario.service.ProductoService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -37,6 +38,12 @@ public class ProductoController {
         return servicio.listar(q, categoriaId, activo);
     }
 
+    /** Productos activos con stock por debajo del mínimo (I4). */
+    @GetMapping("/bajo-minimo")
+    public List<ProductoResponse> listarBajoMinimo() {
+        return servicio.listarBajoMinimo();
+    }
+
     /** Integración I2: Ventas consulta aquí el precio, el IVA y el stock. */
     @GetMapping("/{id}")
     public ProductoResponse obtener(@PathVariable Long id) {
@@ -46,6 +53,12 @@ public class ProductoController {
     @GetMapping("/sku/{sku}")
     public ProductoResponse obtenerPorSku(@PathVariable String sku) {
         return servicio.obtenerPorSku(sku);
+    }
+
+    /** Proveedores del producto consultando Compras (I8). */
+    @GetMapping("/{id}/proveedores")
+    public List<ProveedorProductoResponse> listarProveedores(@PathVariable Long id) {
+        return servicio.listarProveedores(id);
     }
 
     @PostMapping
