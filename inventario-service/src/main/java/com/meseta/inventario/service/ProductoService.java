@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -144,7 +145,7 @@ public class ProductoService {
     }
 
     /** Proveedores del producto consultando Compras (I8); 404 si el producto no existe. */
-    @Transactional(readOnly = true)
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public List<ProveedorProductoResponse> listarProveedores(Long productoId) {
         buscar(productoId);
         return compras.obtenerProveedores(productoId);

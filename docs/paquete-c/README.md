@@ -104,10 +104,15 @@ Variables de entorno principales:
 | Variable | Uso |
 |---|---|
 | `SERVER_PORT` | Puerto del servicio; por defecto 8082 |
-| `SPRING_DATASOURCE_URL` | URL de MySQL |
-| `SPRING_DATASOURCE_USERNAME` | Usuario de MySQL |
-| `SPRING_DATASOURCE_PASSWORD` | Contraseña de MySQL |
+| `DB_HOST` | Host de MySQL; por defecto `localhost` |
+| `DB_PORT` | Puerto de MySQL; por defecto `3306` |
+| `DB_NAME` | Nombre de la base de datos; por defecto `inventario` |
+| `DB_USER` | Usuario de MySQL; por defecto `inventario` |
+| `DB_PASSWORD` | Contraseña de MySQL |
 | `COMPRAS_SERVICE_URL` | URL base de Compras; por defecto `http://localhost:8084` |
+
+Estas variables se pueden definir en el `.env` de la raíz o de `inventario-service`
+(ver `.env.example`).
 
 El CORS lo configura el paquete D (#43); C no añade configuración propia.
 
