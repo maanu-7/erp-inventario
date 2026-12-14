@@ -1,34 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/valoracion.dart';
-import '../services/inventario_service.dart';
+import '../providers/alertas_provider.dart';
 
-class ValoracionCard extends StatefulWidget {
+class ValoracionCard extends StatelessWidget {
   const ValoracionCard({super.key});
-
-  @override
-  State<ValoracionCard> createState() => _ValoracionCardState();
-}
-
-class _ValoracionCardState extends State<ValoracionCard> {
-  late Future<Valoracion> _valoracion;
-
-  @override
-  void initState() {
-    super.initState();
-    _valoracion = _cargar();
-  }
-
-  Future<Valoracion> _cargar() {
-    return context.read<InventarioService>().obtenerValoracion();
-  }
-
-  void _recargar() {
-    setState(() {
-      _valoracion = _cargar();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,10 +13,9 @@ class _ValoracionCardState extends State<ValoracionCard> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: FutureBuilder<Valoracion>(
-          future: _valoracion,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
+        child: Consumer<AlertasProvider>(
+          builder: (context, provider, _) {
+            if (provider.cargando && provider.valoracion == null) {
               return const Row(
                 children: [
                   SizedBox(
@@ -54,7 +29,8 @@ class _ValoracionCardState extends State<ValoracionCard> {
               );
             }
 
-            if (snapshot.hasError) {
+            if (provider.errorValoracion != null &&
+                provider.valoracion == null) {
               return Row(
                 children: [
                   Icon(Icons.error_outline, color: theme.colorScheme.error),
@@ -64,14 +40,18 @@ class _ValoracionCardState extends State<ValoracionCard> {
                   ),
                   IconButton(
                     tooltip: 'Reintentar',
-                    onPressed: _recargar,
+                    onPressed: provider.cargando ? null : provider.cargar,
                     icon: const Icon(Icons.refresh),
                   ),
                 ],
               );
             }
 
-            final valoracion = snapshot.data!;
+            final valoracion = provider.valoracion;
+            if (valoracion == null) {
+              return const SizedBox.shrink();
+            }
+
             return Row(
               children: [
                 CircleAvatar(
@@ -91,6 +71,13 @@ class _ValoracionCardState extends State<ValoracionCard> {
                         style: theme.textTheme.titleMedium,
                       ),
                       Text(
+                        '${valoracion.valorTotal.toStringAsFixed(2)} €',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
                         '${valoracion.unidadesTotales} unidades · '
                         '${valoracion.porCategoria.length} categorías',
                         style: theme.textTheme.bodySmall,
@@ -98,13 +85,9 @@ class _ValoracionCardState extends State<ValoracionCard> {
                     ],
                   ),
                 ),
-                Text(
-                  '${valoracion.valorTotal.toStringAsFixed(2)} €',
-                  style: theme.textTheme.titleMedium,
-                ),
                 IconButton(
                   tooltip: 'Actualizar valoración',
-                  onPressed: _recargar,
+                  onPressed: provider.cargando ? null : provider.cargar,
                   icon: const Icon(Icons.refresh),
                 ),
               ],

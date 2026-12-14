@@ -19,7 +19,7 @@ class InventarioService {
   InventarioService({http.Client? client}) : _client = client ?? http.Client();
 
   Future<List<Producto>> obtenerBajoMinimo() async {
-    final response = await _client.get(Uri.parse('$_baseUrl/productos/bajo-minimo'));
+    final response = await _get(Uri.parse('$_baseUrl/productos/bajo-minimo'));
     final datos = _leerLista(response);
     return datos
         .map((item) => Producto.fromJson(item as Map<String, dynamic>))
@@ -27,7 +27,7 @@ class InventarioService {
   }
 
   Future<List<ProveedorProducto>> obtenerProveedores(int productoId) async {
-    final response = await _client.get(
+    final response = await _get(
       Uri.parse('$_baseUrl/productos/$productoId/proveedores'),
     );
     final datos = _leerLista(response);
@@ -37,7 +37,7 @@ class InventarioService {
   }
 
   Future<Valoracion> obtenerValoracion() async {
-    final response = await _client.get(
+    final response = await _get(
       Uri.parse('$_baseUrl/inventario/valoracion'),
     );
     if (response.statusCode == 200) {
@@ -48,6 +48,14 @@ class InventarioService {
       throw const ApiException('La respuesta de valoración no es válida.');
     }
     throw _error(response);
+  }
+
+  Future<http.Response> _get(Uri uri) async {
+    try {
+      return await _client.get(uri);
+    } on http.ClientException {
+      throw const ApiException('No se puede conectar con Inventario.');
+    }
   }
 
   List<dynamic> _leerLista(http.Response response) {

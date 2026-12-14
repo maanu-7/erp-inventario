@@ -17,27 +17,44 @@ class ProductoCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: ListTile(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: onTap,
-        leading: const CircleAvatar(child: Icon(Icons.inventory_2_outlined)),
-        title: Text(producto.nombre),
-        subtitle: Text(
-          '${producto.sku} · ${producto.categoriaNombre}\n'
-          'Stock ${producto.stockActual} / mínimo ${producto.stockMinimo}',
-        ),
-        isThreeLine: true,
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Chip(
-              label: Text('Faltan ${producto.unidadesQueFaltan}'),
-              visualDensity: VisualDensity.compact,
-              backgroundColor: theme.colorScheme.errorContainer,
-            ),
-            const SizedBox(height: 4),
-            Text('${producto.stockActual} uds.', style: theme.textTheme.labelSmall),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const CircleAvatar(child: Icon(Icons.inventory_2_outlined)),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(producto.nombre, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${producto.sku} · ${producto.categoriaNombre}',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    Text(
+                      'Stock ${producto.stockActual} / '
+                      'mínimo ${producto.stockMinimo}',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Chip(
+                      label: Text('Faltan ${producto.unidadesQueFaltan}'),
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      backgroundColor: theme.colorScheme.errorContainer,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
         ),
       ),
     );
