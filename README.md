@@ -103,5 +103,5 @@ _Se completará en el Sprint 1 (local) y Sprint 2 (Docker)._
 
 | Herramienta | Para qué |
 |---|---|
-| Claude | Explicación de la guía, planificación del trabajo y estructura inicial del repositorio. |
+| Claude | Explicación de la guía y planificación del trabajo. Apoyo en el contrato, los diagramas UML, el código y los tests del paquete A, la revisión de pull requests y la edición de `analisis.pdf`. |
 | OpenCode / DeepSeek | Revisión del contrato, análisis de Dolibarr, apoyo en documentación y pruebas. |
