@@ -1,15 +1,25 @@
 package com.meseta.inventario.service;
 
+import com.meseta.inventario.client.ComprasClient;
 import com.meseta.inventario.dto.ProductoRequest;
 import com.meseta.inventario.dto.ProductoResponse;
+import com.meseta.inventario.dto.ProveedorProductoResponse;
+import com.meseta.inventario.dto.ValoracionResponse;
+import com.meseta.inventario.dto.ValoracionResponse.ValoracionCategoria;
 import com.meseta.inventario.entity.Categoria;
 import com.meseta.inventario.entity.Producto;
 import com.meseta.inventario.exception.ConflictException;
 import com.meseta.inventario.exception.ResourceNotFoundException;
 import com.meseta.inventario.repository.CategoriaRepository;
 import com.meseta.inventario.repository.ProductoRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -18,11 +28,16 @@ public class ProductoService {
 
     private final ProductoRepository productos;
     private final CategoriaRepository categorias;
+    private final ComprasClient compras;
 
-    public ProductoService(ProductoRepository productos, CategoriaRepository categorias) {
+    public ProductoService(ProductoRepository productos, CategoriaRepository categorias,
+            ComprasClient compras) {
         this.productos = productos;
         this.categorias = categorias;
+        this.compras = compras;
     }
+
+    // ---------- Catálogo (paquete A) ----------
 
     @Transactional(readOnly = true)
     public List<ProductoResponse> listar(String q, Long categoriaId, Boolean activo) {
@@ -81,6 +96,61 @@ public class ProductoService {
         buscar(id).setActivo(false);
     }
 
+    // ---------- Alertas, valoración y proveedores (paquete C) ----------
+
+    /** Productos activos con stock por debajo del mínimo (I4). */
+    @Transactional(readOnly = true)
+    public List<ProductoResponse> listarBajoMinimo() {
+        return productos.findBajoMinimo().stream()
+                .map(ProductoResponse::desde)
+                .toList();
+    }
+
+    /** Valor = stockActual × precioCoste de los productos activos, total y por categoría. */
+    @Transactional(readOnly = true)
+    public ValoracionResponse obtenerValoracion() {
+        Map<Long, AcumuladoCategoria> acumulados = new LinkedHashMap<>();
+        BigDecimal total = BigDecimal.ZERO;
+        int unidadesTotales = 0;
+
+        for (Producto producto : productos.findActivosConCategoria()) {
+            BigDecimal valor = producto.getPrecioCoste()
+                    .multiply(BigDecimal.valueOf(producto.getStockActual()))
+                    .setScale(2, RoundingMode.HALF_UP);
+
+            total = total.add(valor);
+            unidadesTotales += producto.getStockActual();
+
+            Categoria categoria = producto.getCategoria();
+            AcumuladoCategoria acumulado = acumulados.computeIfAbsent(
+                    categoria.getId(),
+                    id -> new AcumuladoCategoria(id, categoria.getNombre()));
+            acumulado.unidades += producto.getStockActual();
+            acumulado.valor = acumulado.valor.add(valor);
+        }
+
+        List<ValoracionCategoria> porCategoria = acumulados.values().stream()
+                .map(acumulado -> new ValoracionCategoria(
+                        acumulado.categoriaId,
+                        acumulado.categoriaNombre,
+                        acumulado.unidades,
+                        acumulado.valor.setScale(2, RoundingMode.HALF_UP)))
+                .toList();
+
+        return new ValoracionResponse(
+                LocalDateTime.now(),
+                total.setScale(2, RoundingMode.HALF_UP),
+                unidadesTotales,
+                porCategoria);
+    }
+
+    /** Proveedores del producto consultando Compras (I8); 404 si el producto no existe. */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public List<ProveedorProductoResponse> listarProveedores(Long productoId) {
+        buscar(productoId);
+        return compras.obtenerProveedores(productoId);
+    }
+
     private Producto buscar(Long id) {
         return productos.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con ID: " + id));
@@ -93,5 +163,17 @@ public class ProductoService {
 
     private ConflictException skuRepetido(String sku) {
         return new ConflictException("Ya existe un producto con el SKU " + sku);
+    }
+
+    private static final class AcumuladoCategoria {
+        private final Long categoriaId;
+        private final String categoriaNombre;
+        private int unidades;
+        private BigDecimal valor = BigDecimal.ZERO;
+
+        private AcumuladoCategoria(Long categoriaId, String categoriaNombre) {
+            this.categoriaId = categoriaId;
+            this.categoriaNombre = categoriaNombre;
+        }
     }
 }

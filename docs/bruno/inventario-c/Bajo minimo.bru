@@ -1,0 +1,28 @@
+meta {
+  name: Bajo mínimo
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/productos/bajo-minimo
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 OK", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Devuelve un array", function() {
+    expect(res.getBody()).to.be.an("array");
+  });
+
+  test("Todos los productos están bajo mínimo", function() {
+    const productos = res.getBody();
+    productos.forEach(function(producto) {
+      expect(producto.stockActual).to.be.below(producto.stockMinimo);
+    });
+  });
+}

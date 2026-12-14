@@ -35,4 +35,21 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     List<Producto> buscar(@Param("q") String q,
             @Param("categoriaId") Long categoriaId,
             @Param("activo") Boolean activo);
+
+    /** Productos activos por debajo de su stock mínimo (I4), de menor a mayor stock. */
+    @Query("""
+            SELECT p FROM Producto p JOIN FETCH p.categoria c
+            WHERE p.activo = true
+              AND p.stockActual < p.stockMinimo
+            ORDER BY p.stockActual ASC, p.id ASC
+            """)
+    List<Producto> findBajoMinimo();
+
+    /** Productos activos con su categoría, para calcular la valoración del inventario. */
+    @Query("""
+            SELECT p FROM Producto p JOIN FETCH p.categoria c
+            WHERE p.activo = true
+            ORDER BY p.id ASC
+            """)
+    List<Producto> findActivosConCategoria();
 }
