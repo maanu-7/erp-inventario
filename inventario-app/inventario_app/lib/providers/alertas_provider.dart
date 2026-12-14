@@ -6,6 +6,13 @@ import '../services/inventario_service.dart';
 
 class AlertasProvider extends ChangeNotifier {
   final InventarioService _service;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   AlertasProvider(this._service);
 
@@ -33,6 +40,7 @@ class AlertasProvider extends ChangeNotifier {
       _cargarValoracion(),
     ]);
 
+    if (_disposed) return;
     _cargando = false;
     notifyListeners();
   }
