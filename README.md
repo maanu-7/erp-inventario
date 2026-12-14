@@ -28,7 +28,7 @@ movimientos de stock (entrada / salida / ajuste), alertas de bajo mínimo y valo
 
 ## Estado del proyecto
 
-_Última actualización: 13 de diciembre de 2026._
+_Última actualización: 14 de diciembre de 2026._
 
 ### Sprint 0 · Análisis, diseño y contrato
 
@@ -43,13 +43,13 @@ _Última actualización: 13 de diciembre de 2026._
 | UML: diagrama de secuencia «Ventas registra una SALIDA» | @Pacitochocolatero | ✅ Hecho (PR #26 fusionado; #9 cerrado) |
 | UML: diagrama de estados del stock | @Oli358 | ✅ Hecho |
 | Análisis de ERPs: Dolibarr + comparativa | @Oli358 | ✅ Hecho (PR #23 fusionado; #11 cerrado) |
-| Análisis de ERPs: Odoo | @Drassxv | 🔄 PR #30 aprobado, pendiente de fusionar (#10) |
+| Análisis de ERPs: Odoo | @Drassxv | ✅ Hecho (PR #30 fusionado; #10 cerrado) |
 | Análisis de ERPs: SAP Business One | @Pacitochocolatero | ✅ Hecho (PR #28 fusionado; #16 cerrado) |
 | Esqueleto del backend (Spring Boot) | @Drassxv | ✅ Hecho (PR #22 fusionado; #12 cerrado) |
-| Esqueleto de la app Flutter | @Drassxv | 🔄 PR #31 aprobado, pendiente de fusionar (#13) |
-| `GlobalExceptionHandler` y `application.properties` | @Pacitochocolatero · @Drassxv | 🔄 PR #32 abierto, con cambios solicitados (errores 400/404/405 y log) (#14) |
+| Esqueleto de la app Flutter | @Drassxv | ✅ Hecho (PR #31 fusionado; #13 cerrado) |
+| `GlobalExceptionHandler` y `application.properties` | @Pacitochocolatero · @Drassxv | ✅ Hecho (PR #32 fusionado; #14 cerrado) |
 
-**PRs de tareas abiertos:** #30 (análisis de Odoo) y #31 (esqueleto de Flutter), aprobados; #32 (gestión de errores y configuración), con cambios solicitados.
+Todas las tareas de esta tabla están fusionadas en `develop`. Queda generar el entregable `docs/analisis.pdf` a partir de los análisis de ERPs.
 
 El seguimiento diario está en el [tablero del proyecto](https://github.com/users/maanu-7/projects/1).
 
@@ -58,7 +58,7 @@ El seguimiento diario está en el [tablero del proyecto](https://github.com/user
 | Documento | Ubicación |
 |---|---|
 | Contrato de la API | [`docs/openapi.yaml`](docs/openapi.yaml) · [versión Word](docs/Contrato_API_Inventario.docx) |
-| Análisis de ERPs | [`docs/analisis/README.md`](docs/analisis/README.md) · [Dolibarr](docs/analisis/dolibarr.md) · [SAP Business One](docs/analisis/sap-business-one.md) · [comparativa](docs/analisis/comparativa-erp.md) |
+| Análisis de ERPs | [`docs/analisis/README.md`](docs/analisis/README.md) · [Odoo](docs/analisis/odoo.md) · [Dolibarr](docs/analisis/dolibarr.md) · [SAP Business One](docs/analisis/sap-business-one.md) · [comparativa](docs/analisis/comparativa-erp.md) |
 | Datos semilla | [`docs/datos-semilla.md`](docs/datos-semilla.md) · [`data.sql`](inventario-service/src/main/resources/data.sql) |
 | Diagrama de clases | [`docs/uml/diagrama-clases.puml`](docs/uml/diagrama-clases.puml) · [imagen](docs/uml/diagrama-clases.png) |
 | Diagrama de casos de uso | [`docs/uml/diagrama-casos-uso.puml`](docs/uml/diagrama-casos-uso.puml) · [imagen](docs/uml/diagrama-casos-uso.png) |
