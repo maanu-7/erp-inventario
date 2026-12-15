@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'providers/movimientos_provider.dart';
 import 'providers/alertas_provider.dart';
 import 'services/api_client.dart';
 import 'services/inventario_service.dart';
@@ -30,6 +31,10 @@ class AppBase extends StatelessWidget {
         ChangeNotifierProvider<AlertasProvider>(
           create: (context) =>
               AlertasProvider(context.read<InventarioService>())..cargar(),
+        ),
+        ChangeNotifierProvider<MovimientosProvider>(
+          create: (context) =>
+              MovimientosProvider(context.read<InventarioService>()),
         ),
       ],
       child: MaterialApp(
