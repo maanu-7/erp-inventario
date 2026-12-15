@@ -18,6 +18,7 @@ class ApiFalsa {
     _producto(2, 'MON-024', 'Monitor 24"', 2, 'Periféricos', 1, 5),
   ];
   http.Response? respuestaGuardar;
+  bool fallarListado = false;
 
   static Map<String, dynamic> _producto(
     int id,
@@ -62,6 +63,9 @@ class ApiFalsa {
       ]);
     }
     if (request.method == 'GET' && ruta.endsWith('/productos')) {
+      if (fallarListado) {
+        return json({'message': 'Inventario no responde.'}, 503);
+      }
       final q = request.url.queryParameters['q']?.toLowerCase();
       final cat = request.url.queryParameters['categoriaId'];
       return json(
@@ -144,6 +148,27 @@ void main() {
           .containsKey('activo'),
       isFalse,
     );
+  });
+
+  testWidgets('Avisa si falla una búsqueda y mantiene la lista anterior', (
+    tester,
+  ) async {
+    final api = await abrirProductos(tester);
+    api.fallarListado = true;
+    await tester.enterText(find.byType(TextField).first, 'mon');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MaterialBanner), findsOneWidget);
+    expect(find.textContaining('Inventario no responde.'), findsOneWidget);
+    expect(find.text('Portátil 15"'), findsOneWidget);
+
+    api.fallarListado = false;
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MaterialBanner), findsNothing);
+    expect(find.text('Portátil 15"'), findsNothing);
+    expect(find.text('Monitor 24"'), findsOneWidget);
   });
 
   testWidgets('El formulario valida antes de enviar', (tester) async {

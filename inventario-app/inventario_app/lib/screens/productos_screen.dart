@@ -139,6 +139,22 @@ class _ProductosViewState extends State<_ProductosView> {
               children: [
                 _Filtros(buscador: _buscador, alEscribir: _alEscribir),
                 if (provider.cargando) const LinearProgressIndicator(),
+                // Si falla una búsqueda cuando ya había productos, se avisa de
+                // que la lista que se ve es la anterior.
+                if (provider.error != null && provider.productos.isNotEmpty)
+                  MaterialBanner(
+                    leading: const Icon(Icons.cloud_off),
+                    content: Text(
+                      'No se pudo actualizar la lista: ${provider.error} '
+                      'Se muestran los resultados anteriores.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: provider.cargar,
+                        child: const Text('Reintentar'),
+                      ),
+                    ],
+                  ),
                 Expanded(child: _lista(provider)),
               ],
             ),
