@@ -31,17 +31,17 @@ class InventarioScreen extends StatelessWidget {
         color: theme.colorScheme.primary,
         onTap: () => open(AjustesScreen(url: url, onSave: onSave)),
       ),
+      const _Section(
+        title: 'Productos',
+        subtitle: 'Catálogo',
+        icon: Icons.inventory_2_outlined,
+      ),
       _Section(
         title: 'Movimientos',
         subtitle: 'Entradas, salidas y ajustes',
         icon: Icons.swap_horiz_rounded,
         color: const Color(0xFF1565C0),
         onTap: () => open(const MovimientosScreen()),
-      ),
-      const _Section(
-        title: 'Productos',
-        subtitle: 'Catálogo',
-        icon: Icons.inventory_2_outlined,
       ),
     ];
     return Scaffold(
