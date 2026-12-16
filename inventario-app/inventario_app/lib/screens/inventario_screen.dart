@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'movimientos_screen.dart';
 import 'ajustes_screen.dart';
 import 'alertas_stock_screen.dart';
 import 'cuadro_mando_screen.dart';
+import 'productos_screen.dart';
 
 class InventarioScreen extends StatelessWidget {
   const InventarioScreen({super.key, required this.url, required this.onSave});
@@ -38,15 +40,19 @@ class InventarioScreen extends StatelessWidget {
         color: theme.colorScheme.primary,
         onTap: () => open(const CuadroMandoScreen()),
       ),
-      const _Section(
+      _Section(
         title: 'Productos',
-        subtitle: 'Catálogo',
+        subtitle: 'Catálogo, altas y bajas',
         icon: Icons.inventory_2_outlined,
+        color: const Color(0xFF2F5D8A),
+        onTap: () => open(const ProductosScreen()),
       ),
-      const _Section(
+      _Section(
         title: 'Movimientos',
-        subtitle: 'Entradas y salidas',
+        subtitle: 'Entradas, salidas y ajustes',
         icon: Icons.swap_horiz_rounded,
+        color: const Color(0xFF1565C0),
+        onTap: () => open(const MovimientosScreen()),
       ),
     ];
     return Scaffold(

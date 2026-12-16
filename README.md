@@ -28,7 +28,7 @@ movimientos de stock (entrada / salida / ajuste), alertas de bajo mínimo y valo
 
 ## Estado del proyecto
 
-_Última actualización: 14 de diciembre de 2026._
+_Última actualización: 15 de diciembre de 2026._
 
 ### Sprint 0 · Análisis, diseño y contrato
 
@@ -50,6 +50,26 @@ _Última actualización: 14 de diciembre de 2026._
 | `GlobalExceptionHandler` y `application.properties` | @Pacitochocolatero · @Drassxv | ✅ Hecho (PR #32 fusionado; #14 cerrado) |
 
 Todas las tareas de esta tabla están fusionadas en `develop`. El entregable con los análisis de ERPs es [`docs/analisis.pdf`](docs/analisis.pdf).
+
+### Sprint 1 · Núcleo del módulo
+
+Objetivo: backend con entidades, reglas de negocio y API REST completa sobre su propia base de datos, pantallas de gestión, tests y colección Postman. Se entrega al final de la semana 3 con la etiqueta `v0.1` y una demo del módulo aislado (E2).
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| A · Entidades `Categoria` y `Producto` con sus repositorios | @maanu-7 | ✅ Hecho (PR #34 fusionado) |
+| A · CRUD de categorías y productos (backend) | @maanu-7 | ✅ Hecho (PR #35 fusionado; #36 cerrado) |
+| A · Prueba con MySQL y cómo ejecutar el backend | @maanu-7 | ✅ Hecho (PR #50 fusionado; #45 cerrado) |
+| A · App: lista y formulario de productos | @maanu-7 | 🔍 En revisión (PR #56; #37) |
+| B · Movimientos de stock (backend) | @Pacitochocolatero | ⬜ Pendiente (#38) |
+| B · App: registrar movimientos e historial | @Pacitochocolatero | ⬜ Pendiente (#39) |
+| C · Bajo mínimo, valoración y proveedores I8 (backend) | @Oli358 | ✅ Hecho (PR #49 fusionado; #40 cerrado) |
+| C · App: alertas de stock y detalle de producto | @Oli358 | ✅ Hecho (PR #51 fusionado; #41 cerrado) |
+| D · App: navegación, tema, cliente HTTP y ajustes | @Drassxv | ✅ Hecho (PR #53 fusionado; #42 cerrado) |
+| D · CORS para Flutter Web | @Drassxv | ✅ Hecho (PR #52 fusionado; #43 cerrado) |
+| Colección Postman (`docs/postman.json`) | @Pacitochocolatero | ⬜ Pendiente (#44) |
+| Ampliar el capítulo de Odoo y regenerar `analisis.pdf` | @Drassxv · @maanu-7 | ✅ Hecho (PR #54 y #55 fusionados; #48 cerrado) |
+| Entrega E2: etiqueta `v0.1` y demo | @maanu-7 | ⬜ Pendiente (#46) |
 
 El seguimiento diario está en el [tablero del proyecto](https://github.com/users/maanu-7/projects/1).
 
@@ -132,6 +152,23 @@ Los tests no necesitan MySQL: `.\mvnw.cmd test`.
 | `DB_HOST` | `localhost` | Servidor de MySQL |
 | `DB_PORT` | `3306` | Puerto de MySQL |
 | `DB_NAME` | `inventario` | Nombre de la base de datos |
+| `COMPRAS_SERVICE_URL` | `http://localhost:8084` | Servicio de Compras (G4), para la integración I8 |
+| `CORS_ALLOWED_ORIGINS` | (vacía) | Direcciones desde las que la app web puede llamar a la API, separadas por comas |
+
+### App Flutter
+
+Necesitas **Flutter 3** y el backend arrancado. Desde `inventario-app/inventario_app/`:
+
+```powershell
+flutter pub get
+flutter run -d chrome --web-port=8092
+```
+
+El puerto 8092 es el que permite `CORS_ALLOWED_ORIGINS` en `.env.example`. Para Android, consulta `flutter devices` y ejecuta `flutter run -d <id>`.
+
+La app se conecta a `http://localhost:8082/api`. En el emulador de Android hay que cambiarla a `http://10.0.2.2:8082/api` en **Ajustes**, que la guarda en el dispositivo.
+
+Los tests no necesitan el backend: `flutter test`.
 
 ### Docker
 
