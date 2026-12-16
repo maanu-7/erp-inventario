@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'providers/alertas_provider.dart';
 import 'services/api_client.dart';
+import 'services/catalogo_service.dart';
 import 'services/inventario_service.dart';
 
 class AppBase extends StatelessWidget {
@@ -26,6 +27,9 @@ class AppBase extends StatelessWidget {
         Provider<InventarioService>(
           create: (context) =>
               InventarioService.conApi(context.read<ApiClient>()),
+        ),
+        Provider<CatalogoService>(
+          create: (context) => CatalogoService(context.read<ApiClient>()),
         ),
         ChangeNotifierProvider<AlertasProvider>(
           create: (context) =>
