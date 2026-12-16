@@ -74,7 +74,13 @@ public class MovimientoStockService {
             }
             nuevoStock = stockActual - request.cantidad();
         } else {
-            nuevoStock = stockActual + request.cantidad();
+            try {
+                nuevoStock = Math.addExact(stockActual, request.cantidad());
+            } catch (ArithmeticException ex) {
+                throw new ConflictException(String.format(
+                        "El stock resultante para %s excede el límite máximo permitido",
+                        producto.getSku()));
+            }
         }
 
 

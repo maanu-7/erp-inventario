@@ -356,4 +356,27 @@ class MovimientoStockIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }
+    @Test
+    void entradaQueDesbordaStockDevuelve409YNoModificaStock() throws Exception {
+        MovimientoRequest entradaGigante = new MovimientoRequest(
+                productoActivo.getId(),
+                TipoMovimiento.ENTRADA,
+                OrigenMovimiento.MANUAL,
+                2147483647,
+                "Entrada que supera el límite máximo de stock",
+                null,
+                null);
+
+        mockMvc.perform(post("/api/movimientos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(entradaGigante)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+
+        assertThat(productoRepository.findById(productoActivo.getId()).orElseThrow().getStockActual())
+                .isEqualTo(6);
+        assertThat(movimientoRepository.buscar(productoActivo.getId(), null, null, null, null, null))
+                .isEmpty();
+    }
 }
