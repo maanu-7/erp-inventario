@@ -1,5 +1,7 @@
 package com.meseta.inventario.repository;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import com.meseta.inventario.entity.Producto;
 import java.util.List;
 import java.util.Optional;
@@ -52,4 +54,8 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
             ORDER BY p.id ASC
             """)
     List<Producto> findActivosConCategoria();
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Producto p WHERE p.id = :id")
+    Optional<Producto> findByIdForUpdate(@Param("id") Long id);
 }
