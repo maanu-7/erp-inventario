@@ -1,64 +1,96 @@
 package com.meseta.inventario.service;
 
-import com.meseta.inventario.dto.EstadisticasResponse;
-import com.meseta.inventario.dto.EstadisticasResponse.Kpi;
-import com.meseta.inventario.entity.Producto;
-import com.meseta.inventario.repository.ProductoRepository;
-
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.meseta.inventario.dto.EstadisticasResponse;
+import com.meseta.inventario.dto.EstadisticasResponse.Kpi;
+import com.meseta.inventario.dto.EstadisticasResponse.Punto;
+import com.meseta.inventario.dto.EstadisticasResponse.Serie;
+import com.meseta.inventario.entity.Producto;
+import com.meseta.inventario.repository.MovimientoStockRepository;
+import com.meseta.inventario.repository.ProductoRepository;
+
 @Service
 public class EstadisticasService {
 
-    private final ProductoRepository productoRepository;
+	private final ProductoRepository productoRepository;
+	private final MovimientoStockRepository movimientoRepository;
 
-    public EstadisticasService(ProductoRepository productoRepository) {
-        this.productoRepository = productoRepository;
-    }
+	public EstadisticasService(ProductoRepository productoRepository, MovimientoStockRepository movimientoRepository) {
 
-    @Transactional(readOnly = true)
-    public EstadisticasResponse obtenerEstadisticas() {
+		this.productoRepository = productoRepository;
+		this.movimientoRepository = movimientoRepository;
+	}
 
-        List<Producto> productos =
-                productoRepository.findActivosConCategoria();
+	@Transactional(readOnly = true)
+	public EstadisticasResponse obtenerEstadisticas() {
 
-        int numProductos = productos.size();
-        int productosBajoMinimo = 0;
-        BigDecimal valorStock = BigDecimal.ZERO;
+		List<Producto> productos = productoRepository.findActivosConCategoria();
 
-        for (Producto producto : productos) {
+		int numProductos = productos.size();
+		int productosBajoMinimo = 0;
+		BigDecimal valorStock = BigDecimal.ZERO;
 
-            if (producto.estaBajoMinimo()) {
-                productosBajoMinimo++;
-            }
+		for (Producto producto : productos) {
 
-            BigDecimal valorProducto = producto.getPrecioCoste()
-                    .multiply(BigDecimal.valueOf(producto.getStockActual()));
+			if (producto.estaBajoMinimo()) {
+				productosBajoMinimo++;
+			}
 
-            valorStock = valorStock.add(valorProducto);
-        }
+			BigDecimal valorProducto = producto.getPrecioCoste()
+					.multiply(BigDecimal.valueOf(producto.getStockActual()));
 
-        List<Kpi> kpis = List.of(
-                new Kpi("numProductos", "Productos activos",
-                        BigDecimal.valueOf(numProductos), ""),
+			valorStock = valorStock.add(valorProducto);
+		}
 
-                new Kpi("productosBajoMinimo", "Productos bajo mínimo",
-                        BigDecimal.valueOf(productosBajoMinimo), ""),
+		List<Kpi> kpis = List.of(new Kpi("numProductos", "Productos activos", BigDecimal.valueOf(numProductos), ""),
 
-                new Kpi("valorStock", "Valor del stock",
-                        valorStock, "€")
-        );
+				new Kpi("productosBajoMinimo", "Productos bajo mínimo", BigDecimal.valueOf(productosBajoMinimo), ""),
 
-        return new EstadisticasResponse(
-                "inventario",
-                LocalDateTime.now(),
-                kpis,
-                List.of()
-        );
-    }
+				new Kpi("valorStock", "Valor del stock", valorStock, "€"));
+
+		LocalDateTime generadoEn = LocalDateTime.now();
+
+		return new EstadisticasResponse("inventario", generadoEn, kpis,
+				List.of(obtenerMovimientosPorDia(generadoEn.toLocalDate())));
+	}
+
+	private Serie obtenerMovimientosPorDia(LocalDate hoy) {
+
+		LocalDate inicio = hoy.minusDays(29);
+
+		var resultados = movimientoRepository.contarMovimientosPorDia(inicio.atStartOfDay(),
+				hoy.plusDays(1).atStartOfDay());
+
+		Map<LocalDate, Long> movimientos = new HashMap<>();
+
+		for (var resultado : resultados) {
+
+			LocalDate fecha = LocalDate.of(resultado.getAnio(), resultado.getMes(), resultado.getDia());
+
+			movimientos.put(fecha, resultado.getTotal());
+		}
+
+		List<Punto> puntos = new ArrayList<>();
+
+		for (int i = 0; i < 30; i++) {
+
+			LocalDate fecha = inicio.plusDays(i);
+
+			long total = movimientos.getOrDefault(fecha, 0L);
+
+			puntos.add(new Punto(fecha.toString(), total));
+		}
+
+		return new Serie("movimientosPorDia", "Movimientos por día", puntos);
+	}
 }
