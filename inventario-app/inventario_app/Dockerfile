@@ -1,5 +1,5 @@
 # Etapa 1: compilación de Flutter Web
-FROM ghcr.io/cirruslabs/flutter:stable AS build
+FROM ghcr.io/cirruslabs/flutter:3.38.7 AS build
 
 WORKDIR /app
 
