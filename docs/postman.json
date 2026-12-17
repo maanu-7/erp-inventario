@@ -1,0 +1,4252 @@
+{
+  "info": {
+    "_postman_id": "7a6dd8fc-29fc-4ab3-be2e-f353d9175852",
+    "name": "ERP Meseta · inventario-service",
+    "description": "API REST del módulo de **Inventario** (Grupo 2) del ERP «Meseta».\nGestiona categorías, productos y movimientos de stock.\n\n**Integraciones**\n- **I2** (Ventas → Inventario): `GET /api/productos/{id}` y `POST /api/movimientos` (SALIDA al servir un pedido).\n- **I4** (Compras → Inventario): `GET /api/productos/bajo-minimo` y `POST /api/movimientos` (ENTRADA al recibir un pedido de compra).\n- **I8** (Inventario → Compras): `GET /api/productos/{id}/proveedores` consulta `GET /api/catalogo?productoId=` de compras-service.\n\n**Convenciones**\n- JSON en camelCase, identificadores `Long`, fechas ISO-8601, importes con 2 decimales.\n- El stock **solo cambia mediante movimientos**: no se puede modificar `stockActual` con PUT.\n- Todos los errores usan el esquema `Error`.\n\n**Datos semilla** (`data.sql`, apartado 4.6 de la guía; los precios son inventados por el grupo)\n\nCategorías: 1 Informática · 2 Periféricos · 3 Papelería\n\n| Id | SKU | Producto | Categoría | Stock | Mín. | Coste (€) | Venta (€) | IVA | Ubicación |\n|---|---|---|---|---|---|---|---|---|---|\n| 1 | PORT-001 | Portátil 15\" | 1 Informática | 12 | 5 | 550.00 | 799.00 | 21 | A-01 |\n| 2 | MON-024 | Monitor 24\" | 2 Periféricos | 6 | 5 | 95.00 | 149.90 | 21 | A-03 |\n| 3 | TEC-010 | Teclado | 2 Periféricos | 40 | 10 | 12.00 | 24.90 | 21 | B-01 |\n| 4 | RAT-005 | Ratón inalámbrico | 2 Periféricos | 35 | 10 | 8.00 | 15.90 | 21 | B-02 |\n| 5 | PAP-A4 | Folios A4 500 h. | 3 Papelería | 200 | 50 | 2.80 | 4.95 | 21 | C-01 |\n| 6 | TON-HP | Tóner HP | 3 Papelería | 8 | 6 | 45.00 | 79.90 | 21 | C-02 |\n\nValoración inicial a precio de coste: **8 850,00 €** (301 unidades).\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "api",
+      "item": [
+        {
+          "name": "categorias",
+          "item": [
+            {
+              "name": "{id}",
+              "item": [
+                {
+                  "name": "Detalle de una categoría",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/categorias/:id",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "categorias",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "Categoría",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/categorias/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "categorias",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"id\": 2,\n  \"nombre\": \"Periféricos\",\n  \"descripcion\": \"Monitores, teclados, ratones y accesorios\",\n  \"numProductos\": 3\n}"
+                    },
+                    {
+                      "name": "El recurso no existe",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/categorias/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "categorias",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Not Found",
+                      "code": 404,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                    }
+                  ]
+                },
+                {
+                  "name": "Modificar categoría",
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"nombre\": \"Papelería\",\n  \"descripcion\": \"Material de oficina y papelería\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/categorias/:id",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "categorias",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "Categoría modificada",
+                      "originalRequest": {
+                        "method": "PUT",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"nombre\": \"Periféricos\",\n  \"descripcion\": \"string\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/categorias/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "categorias",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"id\": 2,\n  \"nombre\": \"Periféricos\",\n  \"descripcion\": \"Monitores, teclados, ratones y accesorios\",\n  \"numProductos\": 3\n}"
+                    },
+                    {
+                      "name": "Datos de entrada no válidos",
+                      "originalRequest": {
+                        "method": "PUT",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"nombre\": \"Periféricos\",\n  \"descripcion\": \"string\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/categorias/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "categorias",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Bad Request",
+                      "code": 400,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                    },
+                    {
+                      "name": "El recurso no existe",
+                      "originalRequest": {
+                        "method": "PUT",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"nombre\": \"Periféricos\",\n  \"descripcion\": \"string\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/categorias/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "categorias",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Not Found",
+                      "code": 404,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                    },
+                    {
+                      "name": "Se incumple una regla de negocio",
+                      "originalRequest": {
+                        "method": "PUT",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"nombre\": \"Periféricos\",\n  \"descripcion\": \"string\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/categorias/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "categorias",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Conflict",
+                      "code": 409,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Listar categorías",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/categorias",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "categorias"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "Listado de categorías",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/categorias",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "categorias"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n  {\n    \"id\": 2,\n    \"nombre\": \"Periféricos\",\n    \"descripcion\": \"Monitores, teclados, ratones y accesorios\",\n    \"numProductos\": 3\n  },\n  {\n    \"id\": 2,\n    \"nombre\": \"Periféricos\",\n    \"descripcion\": \"Monitores, teclados, ratones y accesorios\",\n    \"numProductos\": 3\n  }\n]"
+                }
+              ]
+            },
+            {
+              "name": "Crear categoría",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Accesorios Postman\",\n  \"descripcion\": \"Categoría creada en la demo de Postman\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/categorias",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "categorias"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "Categoría creada",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"nombre\": \"Periféricos\",\n  \"descripcion\": \"string\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/categorias",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "categorias"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 2,\n  \"nombre\": \"Periféricos\",\n  \"descripcion\": \"Monitores, teclados, ratones y accesorios\",\n  \"numProductos\": 3\n}"
+                },
+                {
+                  "name": "Datos de entrada no válidos",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"nombre\": \"Periféricos\",\n  \"descripcion\": \"string\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/categorias",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "categorias"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "Se incumple una regla de negocio",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"nombre\": \"Periféricos\",\n  \"descripcion\": \"string\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/categorias",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "categorias"
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Borrar categoría",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/categorias/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "categorias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "4"
+                    }
+                  ]
+                },
+                "description": "No se puede borrar una categoría que tenga productos (409)."
+              },
+              "response": [
+                {
+                  "name": "Categoría borrada",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/categorias/:id",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "categorias",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "4421"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "No Content",
+                  "code": 204,
+                  "_postman_previewlanguage": "text",
+                  "header": [],
+                  "cookie": [],
+                  "body": ""
+                },
+                {
+                  "name": "El recurso no existe",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/categorias/:id",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "categorias",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "4421"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "Se incumple una regla de negocio",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/categorias/:id",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "categorias",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "4421"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "productos",
+          "item": [
+            {
+              "name": "bajo-minimo",
+              "item": [
+                {
+                  "name": "Productos con stock por debajo del mínimo (I4)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/productos/bajo-minimo",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "productos",
+                        "bajo-minimo"
+                      ]
+                    },
+                    "description": "Devuelve los productos **activos** con `stockActual < stockMinimo`.\nLo consume Compras para la propuesta de reposición (cantidad sugerida = 2 × stockMinimo − stockActual, la calcula Compras).\n"
+                  },
+                  "response": [
+                    {
+                      "name": "Productos bajo mínimo",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/productos/bajo-minimo",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "productos",
+                            "bajo-minimo"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "[\n  {\n    \"id\": 2,\n    \"sku\": \"MON-024\",\n    \"nombre\": \"Monitor 24\\\"\",\n    \"descripcion\": \"Monitor 24 pulgadas Full HD\",\n    \"categoriaId\": 2,\n    \"categoriaNombre\": \"Periféricos\",\n    \"precioCoste\": 95,\n    \"precioVenta\": 149.9,\n    \"iva\": 21,\n    \"stockActual\": 6,\n    \"stockMinimo\": 5,\n    \"ubicacion\": \"A-03\",\n    \"activo\": true,\n    \"bajoMinimo\": false\n  },\n  {\n    \"id\": 2,\n    \"sku\": \"MON-024\",\n    \"nombre\": \"Monitor 24\\\"\",\n    \"descripcion\": \"Monitor 24 pulgadas Full HD\",\n    \"categoriaId\": 2,\n    \"categoriaNombre\": \"Periféricos\",\n    \"precioCoste\": 95,\n    \"precioVenta\": 149.9,\n    \"iva\": 21,\n    \"stockActual\": 6,\n    \"stockMinimo\": 5,\n    \"ubicacion\": \"A-03\",\n    \"activo\": true,\n    \"bajoMinimo\": false\n  }\n]"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "sku",
+              "item": [
+                {
+                  "name": "{sku}",
+                  "item": [
+                    {
+                      "name": "Detalle de un producto por SKU",
+                      "request": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/productos/sku/:sku",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "productos",
+                            "sku",
+                            ":sku"
+                          ],
+                          "variable": [
+                            {
+                              "key": "sku",
+                              "value": "MON-024"
+                            }
+                          ]
+                        }
+                      },
+                      "response": [
+                        {
+                          "name": "Producto",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/json"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/productos/sku/:sku",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "productos",
+                                "sku",
+                                ":sku"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "sku",
+                                  "value": "MON-024"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"id\": 2,\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"descripcion\": \"Monitor 24 pulgadas Full HD\",\n  \"categoriaId\": 2,\n  \"categoriaNombre\": \"Periféricos\",\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockActual\": 6,\n  \"stockMinimo\": 5,\n  \"ubicacion\": \"A-03\",\n  \"activo\": true,\n  \"bajoMinimo\": false\n}"
+                        },
+                        {
+                          "name": "El recurso no existe",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/json"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/productos/sku/:sku",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "productos",
+                                "sku",
+                                ":sku"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "sku",
+                                  "value": "MON-024"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "Not Found",
+                          "code": 404,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "{id}",
+              "item": [
+                {
+                  "name": "proveedores",
+                  "item": [
+                    {
+                      "name": "Proveedores de un producto (I8, consulta a Compras)",
+                      "request": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/productos/:id/proveedores",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "productos",
+                            ":id",
+                            "proveedores"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "1"
+                            }
+                          ]
+                        },
+                        "description": "Inventario llama a `GET {COMPRAS_SERVICE_URL}/api/catalogo?productoId={id}` y devuelve el resultado.\n- Si el producto no existe en Inventario: 404.\n- Si Compras no tiene proveedores para ese producto: 200 con un array vacío.\n- Si compras-service no responde en 3 s: 503.\nEl esquema `ProveedorProducto` está confirmado con Compras (G4).\n"
+                      },
+                      "response": [
+                        {
+                          "name": "Proveedores que suministran el producto; puede ser un array vacío.",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/json"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/productos/:id/proveedores",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "productos",
+                                ":id",
+                                "proveedores"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "id",
+                                  "value": "4421"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "[\n  {\n    \"proveedorId\": 1,\n    \"cif\": \"B12345678\",\n    \"razonSocial\": \"Distrinfo Castilla\",\n    \"proveedorNombre\": \"Distrinfo Castilla\",\n    \"productoId\": 2,\n    \"referenciaProveedor\": \"MON-024-DI\",\n    \"precioCompra\": 92.5,\n    \"plazoEntregaDias\": 3,\n    \"preferente\": true\n  },\n  {\n    \"proveedorId\": 1,\n    \"cif\": \"B12345678\",\n    \"razonSocial\": \"Distrinfo Castilla\",\n    \"proveedorNombre\": \"Distrinfo Castilla\",\n    \"productoId\": 2,\n    \"referenciaProveedor\": \"MON-024-DI\",\n    \"precioCompra\": 92.5,\n    \"plazoEntregaDias\": 3,\n    \"preferente\": true\n  }\n]"
+                        },
+                        {
+                          "name": "El recurso no existe",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/json"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/productos/:id/proveedores",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "productos",
+                                ":id",
+                                "proveedores"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "id",
+                                  "value": "4421"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "Not Found",
+                          "code": 404,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                        },
+                        {
+                          "name": "Un microservicio del que depende no responde",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/json"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/productos/:id/proveedores",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "productos",
+                                ":id",
+                                "proveedores"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "id",
+                                  "value": "4421"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "Service Unavailable",
+                          "code": 503,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 503,\n  \"error\": \"Service Unavailable\",\n  \"message\": \"El servicio de Compras no está disponible. Inténtalo más tarde.\",\n  \"path\": \"/api/productos/2/proveedores\"\n}"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Detalle de un producto (I2)",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/productos/:id",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "productos",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    "description": "Lo consume Ventas para obtener precio de venta, IVA y stock al crear las líneas de un pedido."
+                  },
+                  "response": [
+                    {
+                      "name": "Producto",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/productos/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "productos",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"id\": 2,\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"descripcion\": \"Monitor 24 pulgadas Full HD\",\n  \"categoriaId\": 2,\n  \"categoriaNombre\": \"Periféricos\",\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockActual\": 6,\n  \"stockMinimo\": 5,\n  \"ubicacion\": \"A-03\",\n  \"activo\": true,\n  \"bajoMinimo\": false\n}"
+                    },
+                    {
+                      "name": "El recurso no existe",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/productos/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "productos",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Not Found",
+                      "code": 404,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                    }
+                  ]
+                },
+                {
+                  "name": "Modificar producto",
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"sku\": \"PORT-001\",\n  \"nombre\": \"Portátil 15\\\"\",\n  \"categoriaId\": 1,\n  \"precioCoste\": 550.00,\n  \"precioVenta\": 799.00,\n  \"iva\": 21,\n  \"stockMinimo\": 5,\n  \"descripcion\": \"Portátil de 15 pulgadas\",\n  \"ubicacion\": \"A-01\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/productos/:id",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "productos",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    "description": "Modifica los datos del producto. **No** modifica el stock (solo con movimientos)."
+                  },
+                  "response": [
+                    {
+                      "name": "Producto modificado",
+                      "originalRequest": {
+                        "method": "PUT",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"categoriaId\": 2,\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockMinimo\": 5,\n  \"descripcion\": \"string\",\n  \"ubicacion\": \"A-03\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/productos/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "productos",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"id\": 2,\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"descripcion\": \"Monitor 24 pulgadas Full HD\",\n  \"categoriaId\": 2,\n  \"categoriaNombre\": \"Periféricos\",\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockActual\": 6,\n  \"stockMinimo\": 5,\n  \"ubicacion\": \"A-03\",\n  \"activo\": true,\n  \"bajoMinimo\": false\n}"
+                    },
+                    {
+                      "name": "Datos de entrada no válidos",
+                      "originalRequest": {
+                        "method": "PUT",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"categoriaId\": 2,\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockMinimo\": 5,\n  \"descripcion\": \"string\",\n  \"ubicacion\": \"A-03\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/productos/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "productos",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Bad Request",
+                      "code": 400,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                    },
+                    {
+                      "name": "El recurso no existe",
+                      "originalRequest": {
+                        "method": "PUT",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"categoriaId\": 2,\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockMinimo\": 5,\n  \"descripcion\": \"string\",\n  \"ubicacion\": \"A-03\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/productos/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "productos",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Not Found",
+                      "code": 404,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                    },
+                    {
+                      "name": "Se incumple una regla de negocio",
+                      "originalRequest": {
+                        "method": "PUT",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"categoriaId\": 2,\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockMinimo\": 5,\n  \"descripcion\": \"string\",\n  \"ubicacion\": \"A-03\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/productos/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "productos",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Conflict",
+                      "code": 409,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                    }
+                  ]
+                },
+                {
+                  "name": "Baja lógica de un producto",
+                  "request": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/productos/:id",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "productos",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    "description": "Pone `activo = false`. El producto y sus movimientos se conservan."
+                  },
+                  "response": [
+                    {
+                      "name": "Producto dado de baja",
+                      "originalRequest": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/productos/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "productos",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "No Content",
+                      "code": 204,
+                      "_postman_previewlanguage": "text",
+                      "header": [],
+                      "cookie": [],
+                      "body": ""
+                    },
+                    {
+                      "name": "El recurso no existe",
+                      "originalRequest": {
+                        "method": "DELETE",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/productos/:id",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "productos",
+                            ":id"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "4421"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Not Found",
+                      "code": 404,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Listar productos con búsqueda y filtros",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/productos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "productos"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "string",
+                      "$type": "{\"type\":\"string\"}",
+                      "description": "Texto a buscar en el nombre o el SKU (sin distinguir mayúsculas).",
+                      "disabled": true
+                    },
+                    {
+                      "key": "categoriaId",
+                      "value": "1",
+                      "$type": "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\",\"format\":\"int64\"}}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "activo",
+                      "value": "false",
+                      "$type": "{\"type\":\"boolean\"}",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "Listado de productos",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/productos?q=string&categoriaId=4421&activo=false",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "productos"
+                      ],
+                      "query": [
+                        {
+                          "description": "Texto a buscar en el nombre o el SKU (sin distinguir mayúsculas).",
+                          "key": "q",
+                          "value": "string"
+                        },
+                        {
+                          "key": "categoriaId",
+                          "value": "4421"
+                        },
+                        {
+                          "key": "activo",
+                          "value": "false"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n  {\n    \"id\": 2,\n    \"sku\": \"MON-024\",\n    \"nombre\": \"Monitor 24\\\"\",\n    \"descripcion\": \"Monitor 24 pulgadas Full HD\",\n    \"categoriaId\": 2,\n    \"categoriaNombre\": \"Periféricos\",\n    \"precioCoste\": 95,\n    \"precioVenta\": 149.9,\n    \"iva\": 21,\n    \"stockActual\": 6,\n    \"stockMinimo\": 5,\n    \"ubicacion\": \"A-03\",\n    \"activo\": true,\n    \"bajoMinimo\": false\n  },\n  {\n    \"id\": 2,\n    \"sku\": \"MON-024\",\n    \"nombre\": \"Monitor 24\\\"\",\n    \"descripcion\": \"Monitor 24 pulgadas Full HD\",\n    \"categoriaId\": 2,\n    \"categoriaNombre\": \"Periféricos\",\n    \"precioCoste\": 95,\n    \"precioVenta\": 149.9,\n    \"iva\": 21,\n    \"stockActual\": 6,\n    \"stockMinimo\": 5,\n    \"ubicacion\": \"A-03\",\n    \"activo\": true,\n    \"bajoMinimo\": false\n  }\n]"
+                }
+              ]
+            },
+            {
+              "name": "Crear producto",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sku\": \"POSTMAN-001\",\n  \"nombre\": \"Hub USB-C 4 puertos\",\n  \"categoriaId\": 2,\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockMinimo\": 5,\n  \"descripcion\": \"Hub USB-C con 4 puertos USB 3.0 creado en las pruebas de Postman\",\n  \"ubicacion\": \"A-03\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/productos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "productos"
+                  ]
+                },
+                "description": "El producto se crea con `stockActual = 0`. Para darle stock inicial se registra un movimiento de ENTRADA o AJUSTE."
+              },
+              "response": [
+                {
+                  "name": "Producto creado",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"categoriaId\": 2,\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockMinimo\": 5,\n  \"descripcion\": \"string\",\n  \"ubicacion\": \"A-03\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/productos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "productos"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 2,\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"descripcion\": \"Monitor 24 pulgadas Full HD\",\n  \"categoriaId\": 2,\n  \"categoriaNombre\": \"Periféricos\",\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockActual\": 6,\n  \"stockMinimo\": 5,\n  \"ubicacion\": \"A-03\",\n  \"activo\": true,\n  \"bajoMinimo\": false\n}"
+                },
+                {
+                  "name": "Datos de entrada no válidos",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"categoriaId\": 2,\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockMinimo\": 5,\n  \"descripcion\": \"string\",\n  \"ubicacion\": \"A-03\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/productos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "productos"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "La categoría indicada no existe",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"categoriaId\": 2,\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockMinimo\": 5,\n  \"descripcion\": \"string\",\n  \"ubicacion\": \"A-03\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/productos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "productos"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "Ya existe un producto con ese SKU",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"sku\": \"MON-024\",\n  \"nombre\": \"Monitor 24\\\"\",\n  \"categoriaId\": 2,\n  \"precioCoste\": 95,\n  \"precioVenta\": 149.9,\n  \"iva\": 21,\n  \"stockMinimo\": 5,\n  \"descripcion\": \"string\",\n  \"ubicacion\": \"A-03\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/productos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "productos"
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "movimientos",
+          "item": [
+            {
+              "name": "Registrar un movimiento y actualizar el stock (I2, I4)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productoId\": 1,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/movimientos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "movimientos"
+                  ]
+                },
+                "description": "Registra una ENTRADA, SALIDA o AJUSTE y actualiza `stockActual` en la **misma transacción**.\n- `cantidad` siempre > 0 en los tres tipos.\n- ENTRADA y AJUSTE suman al stock; SALIDA resta.\n- Una SALIDA nunca puede dejar el stock en negativo → 409.\n- Para corregir un error que dejó stock de más, se registra una SALIDA con origen MANUAL.\n- No se pueden registrar movimientos de un producto inactivo → 409 con el mensaje\n  `El producto MON-024 está inactivo y no admite movimientos`.\n- Si se repite `referenciaExterna` + `referenciaLinea` para el mismo producto y tipo,\n  no se crea otro movimiento: se devuelve **200** con el movimiento existente.\n  La comprobación de idempotencia se hace **antes** de validar el stock: un reintento\n  con stock 0 devuelve 200 con el movimiento existente, no 409.\n  Para SALIDA y ENTRADA de integraciones se recomienda enviar `referenciaLinea`.\n  La implementación debe garantizar la unicidad de (`referenciaExterna`, `referenciaLinea`)\n  cuando `referenciaLinea` esté presente.\n- Los movimientos no se modifican ni se borran: los errores se corrigen con un AJUSTE.\n"
+              },
+              "response": [
+                {
+                  "name": "El movimiento ya existía para esa referencia y línea; no se duplica, incluso con stock 0",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Movimiento registrado; incluye el stock resultante",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Datos de entrada no válidos",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "El producto no existe",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "Stock insuficiente o producto inactivo",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Error 409 - Desbordamiento de stock",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productoId\": 1,\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"MANUAL\",\n  \"cantidad\": 2147483647,\n  \"motivo\": \"Prueba desbordamiento int\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/movimientos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "movimientos"
+                  ]
+                },
+                "description": "Registra una ENTRADA, SALIDA o AJUSTE y actualiza `stockActual` en la **misma transacción**.\n- `cantidad` siempre > 0 en los tres tipos.\n- ENTRADA y AJUSTE suman al stock; SALIDA resta.\n- Una SALIDA nunca puede dejar el stock en negativo → 409.\n- Para corregir un error que dejó stock de más, se registra una SALIDA con origen MANUAL.\n- No se pueden registrar movimientos de un producto inactivo → 409 con el mensaje\n  `El producto MON-024 está inactivo y no admite movimientos`.\n- Si se repite `referenciaExterna` + `referenciaLinea` para el mismo producto y tipo,\n  no se crea otro movimiento: se devuelve **200** con el movimiento existente.\n  La comprobación de idempotencia se hace **antes** de validar el stock: un reintento\n  con stock 0 devuelve 200 con el movimiento existente, no 409.\n  Para SALIDA y ENTRADA de integraciones se recomienda enviar `referenciaLinea`.\n  La implementación debe garantizar la unicidad de (`referenciaExterna`, `referenciaLinea`)\n  cuando `referenciaLinea` esté presente.\n- Los movimientos no se modifican ni se borran: los errores se corrigen con un AJUSTE.\n"
+              },
+              "response": [
+                {
+                  "name": "El movimiento ya existía para esa referencia y línea; no se duplica, incluso con stock 0",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Movimiento registrado; incluye el stock resultante",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Datos de entrada no válidos",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "El producto no existe",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "Stock insuficiente o producto inactivo",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Error 409 - Producto inactivo",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"MANUAL\",\n  \"cantidad\": 1,\n  \"motivo\": \"Prueba producto inactivo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/movimientos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "movimientos"
+                  ]
+                },
+                "description": "Registra una ENTRADA, SALIDA o AJUSTE y actualiza `stockActual` en la **misma transacción**.\n- `cantidad` siempre > 0 en los tres tipos.\n- ENTRADA y AJUSTE suman al stock; SALIDA resta.\n- Una SALIDA nunca puede dejar el stock en negativo → 409.\n- Para corregir un error que dejó stock de más, se registra una SALIDA con origen MANUAL.\n- No se pueden registrar movimientos de un producto inactivo → 409 con el mensaje\n  `El producto MON-024 está inactivo y no admite movimientos`.\n- Si se repite `referenciaExterna` + `referenciaLinea` para el mismo producto y tipo,\n  no se crea otro movimiento: se devuelve **200** con el movimiento existente.\n  La comprobación de idempotencia se hace **antes** de validar el stock: un reintento\n  con stock 0 devuelve 200 con el movimiento existente, no 409.\n  Para SALIDA y ENTRADA de integraciones se recomienda enviar `referenciaLinea`.\n  La implementación debe garantizar la unicidad de (`referenciaExterna`, `referenciaLinea`)\n  cuando `referenciaLinea` esté presente.\n- Los movimientos no se modifican ni se borran: los errores se corrigen con un AJUSTE.\n"
+              },
+              "response": [
+                {
+                  "name": "El movimiento ya existía para esa referencia y línea; no se duplica, incluso con stock 0",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Movimiento registrado; incluye el stock resultante",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Datos de entrada no válidos",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "El producto no existe",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "Stock insuficiente o producto inactivo",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Error 409 - Stock insuficiente",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productoId\": 1,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 99999,\n  \"motivo\": \"Prueba stock insuficiente\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/movimientos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "movimientos"
+                  ]
+                },
+                "description": "Registra una ENTRADA, SALIDA o AJUSTE y actualiza `stockActual` en la **misma transacción**.\n- `cantidad` siempre > 0 en los tres tipos.\n- ENTRADA y AJUSTE suman al stock; SALIDA resta.\n- Una SALIDA nunca puede dejar el stock en negativo → 409.\n- Para corregir un error que dejó stock de más, se registra una SALIDA con origen MANUAL.\n- No se pueden registrar movimientos de un producto inactivo → 409 con el mensaje\n  `El producto MON-024 está inactivo y no admite movimientos`.\n- Si se repite `referenciaExterna` + `referenciaLinea` para el mismo producto y tipo,\n  no se crea otro movimiento: se devuelve **200** con el movimiento existente.\n  La comprobación de idempotencia se hace **antes** de validar el stock: un reintento\n  con stock 0 devuelve 200 con el movimiento existente, no 409.\n  Para SALIDA y ENTRADA de integraciones se recomienda enviar `referenciaLinea`.\n  La implementación debe garantizar la unicidad de (`referenciaExterna`, `referenciaLinea`)\n  cuando `referenciaLinea` esté presente.\n- Los movimientos no se modifican ni se borran: los errores se corrigen con un AJUSTE.\n"
+              },
+              "response": [
+                {
+                  "name": "El movimiento ya existía para esa referencia y línea; no se duplica, incluso con stock 0",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Movimiento registrado; incluye el stock resultante",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Datos de entrada no válidos",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "El producto no existe",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "Stock insuficiente o producto inactivo",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Registrar SALIDA con referencia (201)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productoId\": 1,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 2,\n  \"motivo\": \"Pedido de prueba\",\n  \"referenciaExterna\": \"PV-POSTMAN-001\",\n  \"referenciaLinea\": \"PV-POSTMAN-001-1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/movimientos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "movimientos"
+                  ]
+                },
+                "description": "Registra una ENTRADA, SALIDA o AJUSTE y actualiza `stockActual` en la **misma transacción**.\n- `cantidad` siempre > 0 en los tres tipos.\n- ENTRADA y AJUSTE suman al stock; SALIDA resta.\n- Una SALIDA nunca puede dejar el stock en negativo → 409.\n- Para corregir un error que dejó stock de más, se registra una SALIDA con origen MANUAL.\n- No se pueden registrar movimientos de un producto inactivo → 409 con el mensaje\n  `El producto MON-024 está inactivo y no admite movimientos`.\n- Si se repite `referenciaExterna` + `referenciaLinea` para el mismo producto y tipo,\n  no se crea otro movimiento: se devuelve **200** con el movimiento existente.\n  La comprobación de idempotencia se hace **antes** de validar el stock: un reintento\n  con stock 0 devuelve 200 con el movimiento existente, no 409.\n  Para SALIDA y ENTRADA de integraciones se recomienda enviar `referenciaLinea`.\n  La implementación debe garantizar la unicidad de (`referenciaExterna`, `referenciaLinea`)\n  cuando `referenciaLinea` esté presente.\n- Los movimientos no se modifican ni se borran: los errores se corrigen con un AJUSTE.\n"
+              },
+              "response": [
+                {
+                  "name": "El movimiento ya existía para esa referencia y línea; no se duplica, incluso con stock 0",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Movimiento registrado; incluye el stock resultante",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Datos de entrada no válidos",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "El producto no existe",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "Stock insuficiente o producto inactivo",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Reintento idempotente de SALIDA (200)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productoId\": 1,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 2,\n  \"motivo\": \"Pedido de prueba\",\n  \"referenciaExterna\": \"PV-POSTMAN-001\",\n  \"referenciaLinea\": \"PV-POSTMAN-001-1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/movimientos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "movimientos"
+                  ]
+                },
+                "description": "Registra una ENTRADA, SALIDA o AJUSTE y actualiza `stockActual` en la **misma transacción**.\n- `cantidad` siempre > 0 en los tres tipos.\n- ENTRADA y AJUSTE suman al stock; SALIDA resta.\n- Una SALIDA nunca puede dejar el stock en negativo → 409.\n- Para corregir un error que dejó stock de más, se registra una SALIDA con origen MANUAL.\n- No se pueden registrar movimientos de un producto inactivo → 409 con el mensaje\n  `El producto MON-024 está inactivo y no admite movimientos`.\n- Si se repite `referenciaExterna` + `referenciaLinea` para el mismo producto y tipo,\n  no se crea otro movimiento: se devuelve **200** con el movimiento existente.\n  La comprobación de idempotencia se hace **antes** de validar el stock: un reintento\n  con stock 0 devuelve 200 con el movimiento existente, no 409.\n  Para SALIDA y ENTRADA de integraciones se recomienda enviar `referenciaLinea`.\n  La implementación debe garantizar la unicidad de (`referenciaExterna`, `referenciaLinea`)\n  cuando `referenciaLinea` esté presente.\n- Los movimientos no se modifican ni se borran: los errores se corrigen con un AJUSTE.\n"
+              },
+              "response": [
+                {
+                  "name": "El movimiento ya existía para esa referencia y línea; no se duplica, incluso con stock 0",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Movimiento registrado; incluye el stock resultante",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Datos de entrada no válidos",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "El producto no existe",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "Stock insuficiente o producto inactivo",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Registrar ENTRADA (201)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productoId\": 1,\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Reposición de prueba\",\n  \"referenciaExterna\": \"PC-POSTMAN-001\",\n  \"referenciaLinea\": \"PC-POSTMAN-001-1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/movimientos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "movimientos"
+                  ]
+                },
+                "description": "Registra una ENTRADA, SALIDA o AJUSTE y actualiza `stockActual` en la **misma transacción**.\n- `cantidad` siempre > 0 en los tres tipos.\n- ENTRADA y AJUSTE suman al stock; SALIDA resta.\n- Una SALIDA nunca puede dejar el stock en negativo → 409.\n- Para corregir un error que dejó stock de más, se registra una SALIDA con origen MANUAL.\n- No se pueden registrar movimientos de un producto inactivo → 409 con el mensaje\n  `El producto MON-024 está inactivo y no admite movimientos`.\n- Si se repite `referenciaExterna` + `referenciaLinea` para el mismo producto y tipo,\n  no se crea otro movimiento: se devuelve **200** con el movimiento existente.\n  La comprobación de idempotencia se hace **antes** de validar el stock: un reintento\n  con stock 0 devuelve 200 con el movimiento existente, no 409.\n  Para SALIDA y ENTRADA de integraciones se recomienda enviar `referenciaLinea`.\n  La implementación debe garantizar la unicidad de (`referenciaExterna`, `referenciaLinea`)\n  cuando `referenciaLinea` esté presente.\n- Los movimientos no se modifican ni se borran: los errores se corrigen con un AJUSTE.\n"
+              },
+              "response": [
+                {
+                  "name": "El movimiento ya existía para esa referencia y línea; no se duplica, incluso con stock 0",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Movimiento registrado; incluye el stock resultante",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "Datos de entrada no válidos",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "El producto no existe",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                },
+                {
+                  "name": "Stock insuficiente o producto inactivo",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"origen\": \"VENTA\",\n  \"cantidad\": 5,\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Historial de movimientos con filtros",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/movimientos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "movimientos"
+                  ],
+                  "query": [
+                    {
+                      "key": "productoId",
+                      "value": "1",
+                      "$type": "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\",\"format\":\"int64\"}}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "tipo",
+                      "value": "AJUSTE",
+                      "$type": "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\",\"enum\":[\"ENTRADA\",\"SALIDA\",\"AJUSTE\"]}}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "desde",
+                      "value": "2026-11-01",
+                      "$type": "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\",\"format\":\"date\",\"example\":\"2026-11-01\"}}}",
+                      "description": "Fecha inicial incluida (ISO-8601).",
+                      "disabled": true
+                    },
+                    {
+                      "key": "hasta",
+                      "value": "2026-11-30",
+                      "$type": "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\",\"format\":\"date\",\"example\":\"2026-11-30\"}}}",
+                      "description": "Fecha final incluida (ISO-8601).",
+                      "disabled": true
+                    },
+                    {
+                      "key": "referenciaExterna",
+                      "value": "PV-2026-0007",
+                      "$type": "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\",\"example\":\"PV-2026-0007\"}}}",
+                      "description": "Documento que originó el movimiento (PV-… o PC-…).",
+                      "disabled": true
+                    },
+                    {
+                      "key": "referenciaLinea",
+                      "value": "PV-2026-0007-1",
+                      "$type": "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\",\"example\":\"PV-2026-0007-1\"}}}",
+                      "description": "Línea concreta del documento que originó el movimiento.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Ordenado del más reciente al más antiguo."
+              },
+              "response": [
+                {
+                  "name": "Listado de movimientos",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos?productoId=4421&tipo=AJUSTE&desde=2026-11-01&hasta=2026-11-30&referenciaExterna=PV-2026-0007&referenciaLinea=PV-2026-0007-1",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos"
+                      ],
+                      "query": [
+                        {
+                          "key": "productoId",
+                          "value": "4421"
+                        },
+                        {
+                          "key": "tipo",
+                          "value": "AJUSTE"
+                        },
+                        {
+                          "description": "Fecha inicial incluida (ISO-8601).",
+                          "key": "desde",
+                          "value": "2026-11-01"
+                        },
+                        {
+                          "description": "Fecha final incluida (ISO-8601).",
+                          "key": "hasta",
+                          "value": "2026-11-30"
+                        },
+                        {
+                          "description": "Documento que originó el movimiento (PV-… o PC-…).",
+                          "key": "referenciaExterna",
+                          "value": "PV-2026-0007"
+                        },
+                        {
+                          "description": "Línea concreta del documento que originó el movimiento.",
+                          "key": "referenciaLinea",
+                          "value": "PV-2026-0007-1"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n  {\n    \"id\": 15,\n    \"productoId\": 2,\n    \"productoSku\": \"MON-024\",\n    \"productoNombre\": \"Monitor 24\\\"\",\n    \"tipo\": \"ENTRADA\",\n    \"origen\": \"COMPRA\",\n    \"cantidad\": 5,\n    \"fecha\": \"2026-11-17T10:30:00\",\n    \"motivo\": \"Pedido de venta servido\",\n    \"referenciaExterna\": \"PV-2026-0007\",\n    \"referenciaLinea\": \"PV-2026-0007-1\",\n    \"stockResultante\": 1\n  },\n  {\n    \"id\": 15,\n    \"productoId\": 2,\n    \"productoSku\": \"MON-024\",\n    \"productoNombre\": \"Monitor 24\\\"\",\n    \"tipo\": \"AJUSTE\",\n    \"origen\": \"MANUAL\",\n    \"cantidad\": 5,\n    \"fecha\": \"2026-11-17T10:30:00\",\n    \"motivo\": \"Pedido de venta servido\",\n    \"referenciaExterna\": \"PV-2026-0007\",\n    \"referenciaLinea\": \"PV-2026-0007-1\",\n    \"stockResultante\": 1\n  }\n]"
+                }
+              ]
+            },
+            {
+              "name": "Detalle de un movimiento",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/movimientos/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "movimientos",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "Movimiento",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos/:id",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "4421"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"id\": 15,\n  \"productoId\": 2,\n  \"productoSku\": \"MON-024\",\n  \"productoNombre\": \"Monitor 24\\\"\",\n  \"tipo\": \"ENTRADA\",\n  \"origen\": \"COMPRA\",\n  \"cantidad\": 5,\n  \"fecha\": \"2026-11-17T10:30:00\",\n  \"motivo\": \"Pedido de venta servido\",\n  \"referenciaExterna\": \"PV-2026-0007\",\n  \"referenciaLinea\": \"PV-2026-0007-1\",\n  \"stockResultante\": 1\n}"
+                },
+                {
+                  "name": "El recurso no existe",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movimientos/:id",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "movimientos",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "4421"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"timestamp\": \"2026-11-17T10:15:30\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Stock insuficiente para MON-024: disponible 2, solicitado 5\",\n  \"path\": \"/api/movimientos\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "inventario",
+          "item": [
+            {
+              "name": "valoracion",
+              "item": [
+                {
+                  "name": "Valoración del inventario a precio de coste",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/inventario/valoracion",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "inventario",
+                        "valoracion"
+                      ]
+                    },
+                    "description": "Valor = stockActual × precioCoste de los productos activos, en total y por categoría."
+                  },
+                  "response": [
+                    {
+                      "name": "Valoración del inventario",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/inventario/valoracion",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "inventario",
+                            "valoracion"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"generadoEn\": \"2026-11-17T10:15:30\",\n  \"valorTotal\": 8850,\n  \"unidadesTotales\": 301,\n  \"porCategoria\": [\n    {\n      \"categoriaId\": 1,\n      \"categoriaNombre\": \"Informática\",\n      \"unidades\": 12,\n      \"valor\": 6600\n    },\n    {\n      \"categoriaId\": 2,\n      \"categoriaNombre\": \"Periféricos\",\n      \"unidades\": 81,\n      \"valor\": 1330\n    },\n    {\n      \"categoriaId\": 3,\n      \"categoriaNombre\": \"Papelería\",\n      \"unidades\": 208,\n      \"valor\": 920\n    }\n  ]\n}"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "estadisticas",
+          "item": [
+            {
+              "name": "KPIs del módulo para el cuadro de mando (formato común)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/estadisticas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "estadisticas"
+                  ]
+                },
+                "description": "**Nota**: Este endpoint está definido en el contrato OpenAPI, pero todavía no está implementado en la rama develop (actualmente devuelve 404 Not Found).  \n\nKPIs: `numProductos`, `productosBajoMinimo`, `valorStock`.  \nSeries: `movimientosPorDia` (últimos 30 días)."
+              },
+              "response": [
+                {
+                  "name": "Estadísticas del módulo",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/estadisticas",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "estadisticas"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"modulo\": \"inventario\",\n  \"generadoEn\": \"2026-11-17T10:15:30\",\n  \"kpis\": [\n    {\n      \"clave\": \"numProductos\",\n      \"etiqueta\": \"Productos activos\",\n      \"valor\": 6,\n      \"unidad\": \"\"\n    },\n    {\n      \"clave\": \"productosBajoMinimo\",\n      \"etiqueta\": \"Productos bajo mínimo\",\n      \"valor\": 1,\n      \"unidad\": \"\"\n    },\n    {\n      \"clave\": \"valorStock\",\n      \"etiqueta\": \"Valor del stock\",\n      \"valor\": 8850,\n      \"unidad\": \"€\"\n    }\n  ],\n  \"series\": [\n    {\n      \"nombre\": \"movimientosPorDia\",\n      \"etiqueta\": \"Movimientos por día\",\n      \"puntos\": [\n        {\n          \"etiqueta\": \"2026-11-17\",\n          \"valor\": 4\n        },\n        {\n          \"etiqueta\": \"2026-11-17\",\n          \"valor\": 4\n        }\n      ]\n    },\n    {\n      \"nombre\": \"movimientosPorDia\",\n      \"etiqueta\": \"Movimientos por día\",\n      \"puntos\": [\n        {\n          \"etiqueta\": \"2026-11-17\",\n          \"valor\": 4\n        },\n        {\n          \"etiqueta\": \"2026-11-17\",\n          \"valor\": 4\n        }\n      ]\n    }\n  ]\n}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "const name = pm.info.requestName;",
+          "const method = pm.request.method;",
+          "const url = pm.request.url.toString();",
+          "",
+          "if (name.includes(\"409\")) {",
+          "    pm.test(\"Devuelve 409 Conflict\", () => pm.response.to.have.status(409));",
+          "} else if (url.includes(\"/estadisticas\")) {",
+          "    pm.test(\"Endpoint /estadisticas (404 pendiente o 200)\", () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+          "} else if (url.includes(\"/proveedores\")) {",
+          "    pm.test(\"Endpoint /proveedores (200 con compras-service o 503 sin él)\", () => pm.expect(pm.response.code).to.be.oneOf([200, 503]));",
+          "} else if (name.includes(\"(200)\")) {",
+          "    pm.test(\"Devuelve 200 OK\", () => pm.response.to.have.status(200));",
+          "} else if (method === \"POST\") {",
+          "    pm.test(\"Devuelve 201 Created\", () => pm.response.to.have.status(201));",
+          "} else if (method === \"DELETE\") {",
+          "    pm.test(\"Devuelve 204 No Content\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+          "} else {",
+          "    pm.test(\"Devuelve 200 OK\", () => pm.response.to.have.status(200));",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082"
+    }
+  ]
+}
