@@ -28,7 +28,7 @@ movimientos de stock (entrada / salida / ajuste), alertas de bajo mínimo y valo
 
 ## Estado del proyecto
 
-_Última actualización: 15 de diciembre de 2026._
+_Última actualización: 17 de diciembre de 2026._
 
 ### Sprint 0 · Análisis, diseño y contrato
 
@@ -60,9 +60,9 @@ Objetivo: backend con entidades, reglas de negocio y API REST completa sobre su 
 | A · Entidades `Categoria` y `Producto` con sus repositorios | @maanu-7 | ✅ Hecho (PR #34 fusionado) |
 | A · CRUD de categorías y productos (backend) | @maanu-7 | ✅ Hecho (PR #35 fusionado; #36 cerrado) |
 | A · Prueba con MySQL y cómo ejecutar el backend | @maanu-7 | ✅ Hecho (PR #50 fusionado; #45 cerrado) |
-| A · App: lista y formulario de productos | @maanu-7 | 🔍 En revisión (PR #56; #37) |
-| B · Movimientos de stock (backend) | @Pacitochocolatero | ⬜ Pendiente (#38) |
-| B · App: registrar movimientos e historial | @Pacitochocolatero | ⬜ Pendiente (#39) |
+| A · App: lista y formulario de productos | @maanu-7 | ✅ Hecho (PR #56 fusionado; #37 cerrado) |
+| B · Movimientos de stock (backend) | @Pacitochocolatero | ✅ Hecho (PR #58 fusionado; #38 cerrado) |
+| B · App: registrar movimientos e historial | @Pacitochocolatero | ✅ Hecho (PR #59 fusionado; #39 cerrado) |
 | C · Bajo mínimo, valoración y proveedores I8 (backend) | @Oli358 | ✅ Hecho (PR #49 fusionado; #40 cerrado) |
 | C · App: alertas de stock y detalle de producto | @Oli358 | ✅ Hecho (PR #51 fusionado; #41 cerrado) |
 | D · App: navegación, tema, cliente HTTP y ajustes | @Drassxv | ✅ Hecho (PR #53 fusionado; #42 cerrado) |
@@ -70,6 +70,14 @@ Objetivo: backend con entidades, reglas de negocio y API REST completa sobre su 
 | Colección Postman (`docs/postman.json`) | @Pacitochocolatero | ⬜ Pendiente (#44) |
 | Ampliar el capítulo de Odoo y regenerar `analisis.pdf` | @Drassxv · @maanu-7 | ✅ Hecho (PR #54 y #55 fusionados; #48 cerrado) |
 | Entrega E2: etiqueta `v0.1` y demo | @maanu-7 | ⬜ Pendiente (#46) |
+
+Los cuatro paquetes están fusionados en `develop` y pasan todos los tests (66 del backend y 37 de la app). Para cerrar el sprint faltan la colección Postman y la etiqueta `v0.1`.
+
+### Sprint 2
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| D · Docker: MySQL, backend y app con Docker Compose | @Drassxv | ✅ Hecho (PR #60 fusionado) |
 
 El seguimiento diario está en el [tablero del proyecto](https://github.com/users/maanu-7/projects/1).
 
@@ -104,7 +112,7 @@ erp-inventario/
 │   ├── analisis.pdf      # Entregable con todos los análisis
 │   ├── bruno/            # Colección Bruno (paquete C)
 │   ├── openapi.yaml      # Contrato de la API
-│   └── postman.json      # Pendiente si el profesor exige Postman
+│   └── postman.json      # Colección Postman (pendiente, #44)
 ├── docker-compose.yml    # (Sprint 2)
 └── .env.example
 ```
