@@ -148,6 +148,8 @@ Los tests no necesitan MySQL: `.\mvnw.cmd test`.
 | Variable | Por defecto | Para qué |
 |---|---|---|
 | `DB_PASSWORD` | (obligatoria) | Contraseña del usuario de la base de datos |
+| `DB_ROOT_PASSWORD` | (obligatoria en Docker Compose) | Contraseña inicial del administrador de MySQL |
+| `API_BASE_URL` | `http://localhost:8082/api` | URL de la API que usa el navegador. Si la cambias en `.env`, reconstruye el frontal con `docker compose up -d --build inventario-app`. |
 | `DB_USER` | `inventario` | Usuario de la base de datos |
 | `DB_HOST` | `localhost` | Servidor de MySQL |
 | `DB_PORT` | `3306` | Puerto de MySQL |
@@ -172,7 +174,31 @@ Los tests no necesitan el backend: `flutter test`.
 
 ### Docker
 
-_Se completará en el Sprint 2._
+Con Docker y Docker Compose v2 puedes ejecutar MySQL, Spring Boot y Flutter Web sin instalar Java ni Flutter en tu equipo. Ejecuta los comandos desde la raíz del repositorio.
+
+#### Primer arranque
+
+1. Si aún no tienes un archivo `.env`, copia `.env.example` como `.env`. En PowerShell puedes usar `Copy-Item .env.example .env`.
+2. Sustituye los valores de ejemplo de `DB_PASSWORD` y `DB_ROOT_PASSWORD` por contraseñas distintas antes del primer arranque. Mantén el archivo `.env` fuera de Git.
+3. Construye las imágenes, arranca los servicios y consulta su estado.
+
+```sh
+docker compose up -d --build
+docker compose ps
+```
+
+En una prueba sin caché, la primera compilación descargó unos 2 GB y tardó unos 25 minutos. El tiempo depende del equipo y de la conexión.
+
+La imagen del frontal usa Flutter 3.38.7 e incorpora `API_BASE_URL` al compilar la web. Cuando los tres servicios indiquen `healthy`, abre la [aplicación web](http://localhost:8092/). Puedes comprobar que [Spring Boot](http://localhost:8082/actuator/health) devuelve `UP` y consultar los [productos](http://localhost:8082/api/productos) y [movimientos](http://localhost:8082/api/movimientos).
+
+Si algún servicio falla, consulta sus mensajes con `docker compose logs --tail 50`. Comprueba también que los puertos 8082 y 8092 estén libres.
+
+#### Conexiones y datos
+
+- Spring Boot se conecta a MySQL en `inventario-db:3306` dentro de la red de Docker. La configuración base no publica MySQL en el equipo anfitrión.
+- Para la integración con Compras, configura `COMPRAS_SERVICE_URL` en `.env` con una dirección accesible desde el contenedor de Spring Boot. Si Compras se ejecuta en el equipo anfitrión con Docker Desktop, usa `http://host.docker.internal:8084`. Dentro del contenedor, `localhost` apunta al propio contenedor.
+- La configuración base guarda los datos de MySQL en el volumen `inventario_data`. Para detener los servicios y conservar los datos, ejecuta `docker compose down`. Evita `docker compose down -v` si quieres conservar el volumen gestionado por Compose.
+- Para volver a arrancar, usa `docker compose up -d`. Si has cambiado el código, añade `--build`.
 
 ## Flujo de trabajo con Git
 
@@ -187,3 +213,4 @@ _Se completará en el Sprint 2._
 |---|---|
 | Claude | Explicación de la guía y planificación del trabajo. Apoyo en el contrato, los diagramas UML, el código y los tests del paquete A, la revisión de pull requests y la edición de `analisis.pdf`. |
 | OpenCode / DeepSeek | Revisión del contrato, análisis de Dolibarr, apoyo en documentación y pruebas. |
+| ChatGPT / Codex (OpenAI) | Apoyo en el análisis de Odoo, configuración del entorno de desarrollo, implementación de funcionalidades y pruebas del paquete D, resolución de errores y revisión de pull requests. |
