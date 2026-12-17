@@ -77,7 +77,7 @@ Los cuatro paquetes están fusionados en `develop` y pasan todos los tests (66 d
 
 | Tarea | Responsable | Estado |
 |---|---|---|
-| D · Docker: MySQL, backend y app con Docker Compose | @Drassxv | 🔍 En revisión (PR #60, aprobado) |
+| D · Docker: MySQL, backend y app con Docker Compose | @Drassxv | ✅ Hecho (PR #60 fusionado) |
 
 El seguimiento diario está en el [tablero del proyecto](https://github.com/users/maanu-7/projects/1).
 
