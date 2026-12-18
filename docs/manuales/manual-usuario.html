@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de usuario · Inventario Meseta</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2d2a; font-size: 10.2pt; line-height: 1.4; margin: 0; }
+  h1, h2, h3 { color: #084d45; line-height: 1.2; }
+  h1 { font-size: 21pt; margin: 0 0 6pt; }
+  h2 { font-size: 14.5pt; margin: 16pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5px solid #cfe0db; page-break-after: avoid; }
+  h3 { font-size: 11.2pt; margin: 10pt 0 4pt; page-break-after: avoid; }
+  p { margin: 0 0 5pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 18pt; }
+  li { margin-bottom: 2pt; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #eef5f3; padding: 1px 4px; border-radius: 3px; color: #0a4d45; }
+  .cover { min-height: 245mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; page-break-after: always; }
+  .cover .logo { font-size: 13pt; letter-spacing: 3px; color: #1c7a68; font-weight: 700; margin-bottom: 16pt; }
+  .cover h1 { font-size: 30pt; margin-bottom: 4pt; }
+  .cover .sub { font-size: 14pt; color: #41615b; margin-bottom: 24pt; }
+  .cover .badge { display: inline-block; background: #084d45; color: #fff; border-radius: 18px; padding: 5pt 16pt; font-size: 10pt; margin-top: 12pt; }
+  .cover .meta { margin-top: 34pt; color: #536763; font-size: 10pt; }
+  .toc td { border: none; padding: 2.5pt 0; }
+  .toc .num { width: 24pt; color: #1c7a68; font-weight: 700; }
+  .lead { background: #eef7f4; border: 1px solid #cfe3dc; border-radius: 8px; padding: 8pt 11pt; margin: 7pt 0 10pt; }
+  .warn { background: #fff6e8; border: 1px solid #f1d3a4; border-left: 4px solid #c77700; border-radius: 6px; padding: 7pt 10pt; margin: 7pt 0 10pt; }
+  .ok { background: #ecf8f1; border: 1px solid #bfe3cf; border-left: 4px solid #1b8a56; border-radius: 6px; padding: 7pt 10pt; margin: 7pt 0 10pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 9pt; font-size: 9.2pt; page-break-inside: avoid; }
+  th { background: #084d45; color: #fff; text-align: left; padding: 5pt 6pt; }
+  td { border: 1px solid #d6e2de; padding: 4.5pt 6pt; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7faf9; }
+  figure { margin: 8pt 0 12pt; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; max-height: 165mm; border: 1px solid #cfdcd8; border-radius: 8px; }
+  figcaption { color: #536763; font-size: 8.8pt; margin-top: 4pt; }
+  .page-break { page-break-before: always; }
+  footer { margin-top: 15pt; border-top: 1px solid #d6e2de; padding-top: 5pt; color: #6a7d78; font-size: 8.5pt; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="logo">ERP MESETA · GRUPO 2</div>
+  <h1>Manual de usuario</h1>
+  <div class="sub">Módulo de Inventario</div>
+  <p style="max-width:130mm;color:#41615b;">Guía de uso del catálogo, los movimientos de stock, las alertas de bajo mínimo, los proveedores y el cuadro de mando.</p>
+  <div class="badge">Versión 1.0 · Curso 2026-2027</div>
+  <div class="meta">Distribuciones Meseta, S.L.<br>Repositorio: github.com/maanu-7/erp-inventario</div>
+</div>
+
+<h1 style="font-size:18pt;">Contenido</h1>
+<table class="toc">
+  <tr><td class="num">1</td><td>Acceso a la aplicación</td></tr>
+  <tr><td class="num">2</td><td>Pantalla de inicio</td></tr>
+  <tr><td class="num">3</td><td>Alertas de stock y valoración</td></tr>
+  <tr><td class="num">4</td><td>Detalle de producto y proveedores</td></tr>
+  <tr><td class="num">5</td><td>Productos: listado, alta, edición y baja</td></tr>
+  <tr><td class="num">6</td><td>Movimientos de stock</td></tr>
+  <tr><td class="num">7</td><td>Cuadro de mando</td></tr>
+  <tr><td class="num">8</td><td>Ajustes de conexión</td></tr>
+  <tr><td class="num">9</td><td>Mensajes de error frecuentes</td></tr>
+</table>
+
+<h2>1. Acceso a la aplicación</h2>
+<p>El módulo de Inventario tiene dos formas de uso:</p>
+<ul>
+  <li><strong>App Android (Flutter):</strong> para el personal de almacén en móvil o tablet. Se instala desde el APK publicado en la release del repositorio cuando esté disponible, o se compila con <code>flutter build apk</code> (ver el manual de instalación).</li>
+  <li><strong>Versión web:</strong> se sirve con Docker en <code>http://localhost:8092</code>. Comparte las mismas pantallas y servicios con la app Android.</li>
+</ul>
+<p>Antes de usar la app, el backend debe estar arrancado (normalmente con <code>docker compose up -d</code> o con <code>spring-boot:run</code> en local). En el emulador Android la API se configura como <code>http://10.0.2.2:8082/api</code>; en un móvil físico se usa la IP del PC en la red local. La URL se puede cambiar desde <strong>Ajustes</strong>.</p>
+
+<div class="lead"><strong>Roles de uso:</strong> el catálogo y los movimientos son propios del personal de almacén; Compras consulta los productos bajo mínimo y los proveedores; el cuadro de mando resume el estado del almacén para dirección.</div>
+
+<h2>2. Pantalla de inicio</h2>
+<p>Al abrir la aplicación aparece la pantalla principal del módulo, con el nombre <strong>Meseta · Inventario</strong> y las secciones disponibles:</p>
+<ul>
+  <li><strong>Alertas:</strong> productos bajo mínimo y valoración del stock.</li>
+  <li><strong>Ajustes:</strong> URL del servidor y conexión con la API.</li>
+  <li><strong>Cuadro de mando:</strong> valor del stock, productos activos, bajo mínimo y gráfico de movimientos de los últimos 30 días.</li>
+  <li><strong>Productos:</strong> catálogo, altas, ediciones y bajas.</li>
+  <li><strong>Movimientos:</strong> registro e historial de entradas, salidas y ajustes.</li>
+</ul>
+
+<figure>
+  <img src="capturas/01-inicio.png" alt="Pantalla de inicio">
+  <figcaption>Figura 1. Pantalla principal del módulo Inventario.</figcaption>
+</figure>
+
+<h2 class="page-break">3. Alertas de stock y valoración</h2>
+<p>Desde <strong>Alertas</strong> se consulta el estado del almacén de un vistazo:</p>
+<ul>
+  <li><strong>Valor del stock:</strong> importe total a precio de coste, número de unidades y categorías. El botón de actualizar recarga tanto la valoración como la lista.</li>
+  <li><strong>Productos bajo mínimo:</strong> solo aparecen los productos activos con <code>stockActual &lt; stockMinimo</code>. Cada tarjeta muestra SKU, categoría, stock actual, mínimo y el chip <em>Faltan N</em>.</li>
+  <li>Si no hay productos por debajo del mínimo se muestra el mensaje <em>«No hay productos bajo mínimo»</em>.</li>
+  <li>Al pulsar un producto se abre su detalle. El botón de recarga de la barra superior (o deslizar hacia abajo) vuelve a pedir los datos a la API.</li>
+</ul>
+
+<figure>
+  <img src="capturas/02-alertas.png" alt="Pantalla de alertas">
+  <figcaption>Figura 2. Alertas de stock con la valoración y el producto Monitor 24" bajo mínimo.</figcaption>
+</figure>
+
+<div class="warn"><strong>Si la API no responde</strong> la pantalla muestra «No se puede conectar con Inventario.» y un botón <strong>Reintentar</strong>. Comprueba que el backend está arrancado y que la URL de Ajustes es correcta.</div>
+
+<h2 class="page-break">4. Detalle de producto y proveedores</h2>
+<p>La pantalla de detalle muestra la ficha del producto:</p>
+<ul>
+  <li>Nombre, SKU, categoría, descripción y chip <em>Bajo mínimo</em> si procede.</li>
+  <li>Stock actual, stock mínimo, precio de venta, IVA y ubicación.</li>
+  <li>Sección <strong>Proveedores</strong>: consulta a Compras (I8) con CIF, razón social, precio de compra, plazo de entrega, referencia y marca de preferente.</li>
+</ul>
+<p>Si Compras no está disponible, la sección de proveedores muestra un mensaje explicativo y el botón <strong>Reintentar</strong>, sin bloquear el resto de la ficha. Si el producto no existe en Inventario se devuelve 404; si Compras no responde en 3 segundos, 503.</p>
+
+<figure>
+  <img src="capturas/03-detalle.png" alt="Detalle de producto">
+  <figcaption>Figura 3. Detalle del Monitor 24&quot; con el aviso controlado cuando Compras no está disponible.</figcaption>
+</figure>
+
+<h2 class="page-break">5. Productos: listado, alta, edición y baja</h2>
+<h3>5.1. Listado</h3>
+<ul>
+  <li><strong>Buscador:</strong> filtra por nombre o SKU; espera unos instantes tras dejar de escribir para no lanzar una petición por letra.</li>
+  <li><strong>Filtros por categoría:</strong> chips <em>Todas</em>, <em>Informática</em>, <em>Papelería</em>, <em>Periféricos</em>.</li>
+  <li><strong>Mostrar los dados de baja:</strong> interruptor para incluir productos inactivos, que aparecen con el chip <em>Dado de baja</em>.</li>
+  <li>Cada tarjeta muestra nombre, SKU, categoría, stock, mínimo, precio de venta y etiquetas <em>Bajo mínimo</em> o <em>Dado de baja</em>.</li>
+  <li>El menú de tres puntos permite <strong>Modificar</strong> o <strong>Dar de baja</strong>. La baja lógica siempre pide confirmación.</li>
+</ul>
+
+<figure>
+  <img src="capturas/04-productos.png" alt="Listado de productos">
+  <figcaption>Figura 4. Catálogo de productos con búsqueda, filtros y estado.</figcaption>
+</figure>
+
+<h3>5.2. Alta y edición</h3>
+<p>El botón <strong>Nuevo producto</strong> abre el formulario. Al pulsar sobre un producto activo se abre el mismo formulario en modo modificación. Los campos y validaciones son:</p>
+<table>
+  <tr><th>Campo</th><th>Obligatorio</th><th>Validación</th></tr>
+  <tr><td>SKU</td><td>Sí</td><td>Único; máximo 30 caracteres</td></tr>
+  <tr><td>Nombre</td><td>Sí</td><td>Máximo 120 caracteres</td></tr>
+  <tr><td>Descripción</td><td>No</td><td>Máximo 500 caracteres</td></tr>
+  <tr><td>Categoría</td><td>Sí</td><td>Debe existir en el catálogo</td></tr>
+  <tr><td>Precio de coste / venta</td><td>Sí</td><td>Mayor que 0; máximo 2 decimales; se acepta coma o punto</td></tr>
+  <tr><td>IVA</td><td>Sí</td><td>4 %, 10 % o 21 %</td></tr>
+  <tr><td>Stock mínimo</td><td>Sí</td><td>Entero de 0 en adelante</td></tr>
+  <tr><td>Ubicación</td><td>No</td><td>Máximo 30 caracteres</td></tr>
+</table>
+<p>El <strong>stock actual no se puede editar</strong> en el formulario: al crear un producto empieza en 0 y solo cambia mediante movimientos. Los errores de la API (por ejemplo, un 409 por SKU repetido) se muestran con su mensaje.</p>
+
+<figure>
+  <img src="capturas/05-producto-form.png" alt="Formulario de producto">
+  <figcaption>Figura 5. Formulario de alta de producto con las validaciones del contrato.</figcaption>
+</figure>
+
+<h2 class="page-break">6. Movimientos de stock</h2>
+<p>La pantalla <strong>Movimientos</strong> muestra el historial ordenado del más reciente al más antiguo, con filtros por producto y por tipo (Todos, Entrada, Salida, Ajuste). Cada movimiento indica producto, tipo, origen, cantidad, stock resultante, fecha, motivo y referencias externas/línea si existen.</p>
+
+<figure>
+  <img src="capturas/06-movimientos.png" alt="Historial de movimientos">
+  <figcaption>Figura 6. Historial de movimientos con una SALIDA manual de ejemplo.</figcaption>
+</figure>
+
+<h3>6.1. Registrar un movimiento</h3>
+<ol>
+  <li>Pulsa el botón <strong>Registrar</strong> (parte inferior derecha).</li>
+  <li>Elige el producto; se muestran su stock actual y su mínimo.</li>
+  <li>Selecciona el tipo: <strong>Entrada</strong> (suma), <strong>Salida</strong> (resta) o <strong>Ajuste</strong> (suma).</li>
+  <li>Selecciona el origen: <strong>Manual</strong>, <strong>Compra</strong> o <strong>Venta</strong>.</li>
+  <li>Indica una cantidad entera mayor que 0 y, opcionalmente, motivo y referencias de documento.</li>
+  <li>Pulsa <strong>Registrar movimiento</strong>.</li>
+</ol>
+
+<figure>
+  <img src="capturas/07-movimiento-form.png" alt="Formulario de movimiento">
+  <figcaption>Figura 7. Formulario para registrar una entrada, salida o ajuste.</figcaption>
+</figure>
+
+<div class="warn"><strong>Errores 409:</strong> una SALIDA que supere el stock disponible o un movimiento sobre un producto dado de baja devuelve <code>409 Conflict</code> y el formulario muestra el mensaje de la API sin cerrarse. Una ENTRADA o AJUSTE que desborde el máximo de un entero también devuelve 409.</div>
+<div class="ok"><strong>Idempotencia:</strong> si se repite un movimiento (ENTRADA, SALIDA o AJUSTE) con la misma <code>referenciaExterna</code> y <code>referenciaLinea</code> para el mismo producto y tipo, la API devuelve 200 con el movimiento existente sin volver a modificar el stock.</div>
+
+<h2 class="page-break">7. Cuadro de mando</h2>
+<p>El <strong>Cuadro de mando</strong> muestra el estado del módulo en una sola pantalla:</p>
+<ul>
+  <li><strong>Valor del stock:</strong> importe total del inventario a precio de coste, formateado en euros, con la fecha y hora de la última actualización.</li>
+  <li><strong>Productos activos:</strong> número de productos que no están dados de baja.</li>
+  <li><strong>Bajo mínimo:</strong> productos activos con stock por debajo del mínimo.</li>
+  <li><strong>Movimientos por día:</strong> gráfico de barras de los últimos 30 días. Al pasar el cursor o tocar una barra se muestra la fecha y el total de ese día; debajo aparecen las fechas inicial y final y el total de movimientos del periodo.</li>
+</ul>
+<p>El botón de actualizar de la barra superior recarga los indicadores y la gráfica. Si no hay movimientos en el periodo se muestra el aviso correspondiente en lugar de la gráfica. Si el backend no ofrece estadísticas (404) se muestra un mensaje explicativo con botón de reintentar.</p>
+
+<figure>
+  <img src="capturas/09-cuadro-mando.png" alt="Cuadro de mando">
+  <figcaption>Figura 8. Cuadro de mando: valoración, productos activos y productos bajo mínimo.</figcaption>
+</figure>
+<figure>
+  <img src="capturas/10-cuadro-mando-grafico.png" alt="Gráfico de movimientos">
+  <figcaption>Figura 9. Gráfica de movimientos por día de los últimos 30 días y total del periodo.</figcaption>
+</figure>
+
+<h2 class="page-break">8. Ajustes de conexión</h2>
+<p>Desde <strong>Ajustes</strong> se configura la URL de la API del servidor:</p>
+<ul>
+  <li><strong>Predeterminada:</strong> <code>http://localhost:8082/api</code> (para web o escritorio).</li>
+  <li><strong>Emulador Android:</strong> <code>http://10.0.2.2:8082/api</code>.</li>
+  <li>En un móvil físico, escribe la IP del PC que ejecuta el backend, por ejemplo <code>http://192.168.1.50:8082/api</code>.</li>
+</ul>
+<p>La URL se valida antes de guardar (debe tener protocolo <code>http</code> o <code>https</code>, host y ruta <code>/api</code>). Se guarda en el dispositivo y se aplica inmediatamente a todas las pantallas. El botón <strong>Guardar cambios</strong> vuelve a la pantalla principal.</p>
+
+<figure>
+  <img src="capturas/08-ajustes.png" alt="Pantalla de ajustes">
+  <figcaption>Figura 10. Configuración de la URL de la API.</figcaption>
+</figure>
+
+<h2>9. Mensajes de error frecuentes</h2>
+<table>
+  <tr><th>Mensaje en pantalla</th><th>Causa</th><th>Qué hacer</th></tr>
+  <tr><td>No se puede conectar con Inventario.</td><td>Backend apagado, URL incorrecta o falta de red</td><td>Arranca el backend y revisa la URL en Ajustes</td></tr>
+  <tr><td>No se pudo conectar con Compras para el producto X.</td><td>Compras no disponible o timeout de 3 s</td><td>Arranca Compras; el resto de la ficha sigue funcionando</td></tr>
+  <tr><td>Stock insuficiente para SKU: disponible X, solicitado Y</td><td>La SALIDA supera el stock actual</td><td>Reduce la cantidad o registra antes una ENTRADA</td></tr>
+  <tr><td>El producto SKU está inactivo y no admite movimientos</td><td>El producto está dado de baja</td><td>Usa un producto activo</td></tr>
+  <tr><td>Ya existe un producto con el SKU …</td><td>SKU duplicado</td><td>Cambia el SKU en el formulario</td></tr>
+  <tr><td>No hay productos bajo mínimo.</td><td>Todos los productos activos tienen stock suficiente</td><td>Es el estado normal del almacén</td></tr>
+</table>
+
+<footer>ERP Meseta · Grupo 2 · Módulo de Inventario · Manual de usuario · Versión 1.0</footer>
+</body>
+</html>
