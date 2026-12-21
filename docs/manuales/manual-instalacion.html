@@ -138,6 +138,7 @@ docker compose ps</pre>
   <li>Swagger UI: <code>http://localhost:8082/swagger-ui.html</code></li>
   <li>Contrato OpenAPI: <code>http://localhost:8082/v3/api-docs</code></li>
 </ul>
+<div class="warn"><strong>Acceso desde otros dispositivos:</strong> el <code>docker-compose.yml</code> publica los puertos solo en <code>127.0.0.1</code> (<code>127.0.0.1:8082:8082</code> y <code>127.0.0.1:8092:80</code>). Por eso la demo con Compose está pensada para el propio equipo (navegador y emulador Android en ese PC). Desde un móvil físico de la red local no basta con usar la IP del PC y abrir el firewall: hay que exponer la API en la red, por ejemplo cambiando el mapeo a <code>"8082:8082"</code> en <code>docker-compose.yml</code> o usando un backend local accesible desde la red.</div>
 
 <h3>5.1. Datos y volumen persistente</h3>
 <p>Al arrancar, Hibernate crea las tablas y <code>data.sql</code> carga las 3 categorías y los 6 productos del enunciado (inserciones idempotentes con <code>INSERT IGNORE</code>). Los datos se guardan en el volumen <code>inventario_data</code> y se conservan al reiniciar.</p>
@@ -172,8 +173,9 @@ flutter run -d chrome          # navegador web
 flutter run                    # emulador Android o dispositivo conectado
 flutter test                    # pruebas de la app</pre>
 <ul>
-  <li>En el emulador Android, la URL de la API debe ser <code>http://10.0.2.2:8082/api</code> (se puede cambiar en <strong>Ajustes</strong> o al compilar con <code>--dart-define=API_BASE_URL=http://10.0.2.2:8082/api</code>).</li>
-  <li>En un móvil físico, usa la IP LAN del PC (por ejemplo <code>http://192.168.1.50:8082/api</code>) y abre el puerto 8082 en el firewall.</li>
+  <li><strong>Emulador Android (arranque local o Docker):</strong> la URL de la API debe ser <code>http://10.0.2.2:8082/api</code>, porque <code>10.0.2.2</code> apunta al <code>localhost</code> del PC. Se puede cambiar en <strong>Ajustes</strong> o al compilar con <code>--dart-define=API_BASE_URL=http://10.0.2.2:8082/api</code>.</li>
+  <li><strong>Móvil físico con arranque local (sin Docker):</strong> el backend Spring Boot escucha en todas las interfaces del PC; usa la IP LAN del PC (por ejemplo <code>http://192.168.1.50:8082/api</code>) en <strong>Ajustes</strong> y abre el puerto 8082 en el firewall.</li>
+  <li><strong>Móvil físico con Docker Compose:</strong> el compose actual publica <code>127.0.0.1:8082:8082</code>, así que solo es accesible desde el propio PC. La demo con Compose está pensada para ese equipo; para un móvil físico hay que exponer la API en su red (por ejemplo con el mapeo <code>"8082:8082"</code> en <code>docker-compose.yml</code>) y usar la IP LAN del PC en <strong>Ajustes</strong>.</li>
   <li>Para compilar el APK: <code>flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:8082/api</code>.</li>
 </ul>
 
@@ -214,7 +216,7 @@ flutter test</pre>
   <tr><td>Docker no arranca</td><td>Docker Desktop está detenido</td><td>Abre Docker Desktop y espera a que el motor esté listo</td></tr>
   <tr><td>Backend no conecta a MySQL</td><td>Variables <code>DB_*</code> incorrectas o MySQL aún arrancando</td><td>Revisa <code>.env</code> y espera al healthcheck; consulta <code>docker compose logs</code></td></tr>
   <tr><td>Error CORS en el navegador</td><td>Origen no incluido en <code>CORS_ALLOWED_ORIGINS</code></td><td>Añade <code>http://localhost:8092</code>, <code>http://127.0.0.1:8092</code> y <code>http://localhost:8080</code></td></tr>
-  <tr><td>La app Android no conecta</td><td>URL <code>localhost</code> dentro del emulador o falta tráfico HTTP</td><td>Usa <code>10.0.2.2</code> en Ajustes y comprueba <code>usesCleartextTraffic</code> en el manifiesto</td></tr>
+  <tr><td>La app Android no conecta</td><td>URL <code>localhost</code> dentro del emulador, falta tráfico HTTP o API no accesible desde la red</td><td>Usa <code>10.0.2.2</code> en el emulador, comprueba <code>usesCleartextTraffic</code> en el manifiesto y, en móvil físico, que la API esté expuesta en la red (el compose actual usa <code>127.0.0.1</code>)</td></tr>
   <tr><td>Proveedores devuelve 503</td><td>Compras no está arrancado o la URL no es accesible desde el contenedor</td><td>Arranca Compras o ajusta <code>COMPRAS_SERVICE_URL</code>; es el comportamiento esperado si cae</td></tr>
   <tr><td>Quiero empezar de cero en Docker</td><td>Datos persistidos en el volumen</td><td><code>docker compose down -v</code> y después <code>docker compose up -d --build</code></td></tr>
 </table>

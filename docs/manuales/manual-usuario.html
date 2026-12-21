@@ -64,10 +64,10 @@
 <h2>1. Acceso a la aplicación</h2>
 <p>El módulo de Inventario tiene dos formas de uso:</p>
 <ul>
-  <li><strong>App Android (Flutter):</strong> para el personal de almacén en móvil o tablet. Se instala desde el APK publicado en la release del repositorio cuando esté disponible, o se compila con <code>flutter build apk</code> (ver el manual de instalación).</li>
+  <li><strong>App Android (Flutter):</strong> para el personal de almacén en móvil o tablet. Se instala desde el APK publicado en la release del repositorio (<code>v0.1</code>), o se compila con <code>flutter build apk</code> (ver el manual de instalación).</li>
   <li><strong>Versión web:</strong> se sirve con Docker en <code>http://localhost:8092</code>. Comparte las mismas pantallas y servicios con la app Android.</li>
 </ul>
-<p>Antes de usar la app, el backend debe estar arrancado (normalmente con <code>docker compose up -d</code> o con <code>spring-boot:run</code> en local). En el emulador Android la API se configura como <code>http://10.0.2.2:8082/api</code>; en un móvil físico se usa la IP del PC en la red local. La URL se puede cambiar desde <strong>Ajustes</strong>.</p>
+<p>Antes de usar la app, el backend debe estar arrancado (normalmente con <code>docker compose up -d</code> o con <code>spring-boot:run</code> en local). En el emulador Android la API se configura como <code>http://10.0.2.2:8082/api</code>. En un móvil físico se usa la IP del PC en la red local, siempre que la API sea accesible desde esa red: el compose actual solo publica el puerto en <code>127.0.0.1</code>, así que la demo con Docker está pensada para el propio equipo; para un móvil físico hay que exponer la API en la red. La URL se puede cambiar desde <strong>Ajustes</strong>.</p>
 
 <div class="lead"><strong>Roles de uso:</strong> el catálogo y los movimientos son propios del personal de almacén; Compras consulta los productos bajo mínimo y los proveedores; el cuadro de mando resume el estado del almacén para dirección.</div>
 
@@ -200,8 +200,8 @@
 <p>Desde <strong>Ajustes</strong> se configura la URL de la API del servidor:</p>
 <ul>
   <li><strong>Predeterminada:</strong> <code>http://localhost:8082/api</code> (para web o escritorio).</li>
-  <li><strong>Emulador Android:</strong> <code>http://10.0.2.2:8082/api</code>.</li>
-  <li>En un móvil físico, escribe la IP del PC que ejecuta el backend, por ejemplo <code>http://192.168.1.50:8082/api</code>.</li>
+  <li><strong>Emulador Android:</strong> <code>http://10.0.2.2:8082/api</code> (funciona con el backend local o con Docker en el mismo PC).</li>
+  <li><strong>Móvil físico:</strong> escribe la IP del PC que ejecuta el backend, por ejemplo <code>http://192.168.1.50:8082/api</code>. La API debe ser accesible desde la red del móvil: con el compose actual (<code>127.0.0.1:8082:8082</code>) solo se llega desde el propio PC; para un móvil hay que exponer el puerto en la red o arrancar el backend local.</li>
 </ul>
 <p>La URL se valida antes de guardar (debe tener protocolo <code>http</code> o <code>https</code>, host y ruta <code>/api</code>). Se guarda en el dispositivo y se aplica inmediatamente a todas las pantallas. El botón <strong>Guardar cambios</strong> vuelve a la pantalla principal.</p>
 
