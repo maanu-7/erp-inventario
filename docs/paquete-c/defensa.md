@@ -58,30 +58,28 @@ Endpoints que he implementado:
    cd inventario-service
    .\mvnw.cmd test
    ```
-   55 tests en verde (19 propios de C).
-2. Arrancar MySQL y el backend.
-3. Abrir Bruno y lanzar:
+   **73 tests en verde** en total (19 propios de C).
+2. Arrancar el backend (MySQL con `docker compose up -d` o H2/local con `.\mvnw.cmd spring-boot:run`).
+3. Abrir la app web en `http://localhost:8092` (o instalar el APK de la release `v0.1` en el emulador con `http://10.0.2.2:8082/api`):
+   - **Alertas:** tarjeta de valoración del inventario y productos bajo mínimo.
+   - Pulsar **Monitor 24"** (MON-024, stock 4 y mínimo 5) para abrir el detalle:
+     - Datos del producto, proveedores (I8) o mensaje controlado de 503 si Compras no está levantado, con botón de reintento.
+4. Con el backend arrancado, lanzar en Bruno (`docs/bruno/inventario-c/`) o en Swagger (`http://localhost:8082/swagger-ui.html`):
    - `GET /api/inventario/valoracion` → 8.850,00 € y 301 unidades con los datos semilla.
+   - `GET /api/productos/bajo-minimo` → productos activos por debajo del mínimo.
    - `GET /api/productos/2/proveedores` → proveedores de MON-024 si G4 está levantado; si no, 503 controlado.
    - `GET /api/productos/999999/proveedores` → 404.
-4. Para ver bajo mínimo, dejar MON-024 con stock 1:
-   ```sql
-   UPDATE producto SET stock_actual = 1 WHERE sku = 'MON-024';
-   ```
-   y lanzar `GET /api/productos/bajo-minimo`.
-5. Mostrar la pantalla Flutter de alertas, la tarjeta de valoración y el detalle con proveedores:
-   ```powershell
-   cd inventario-app\inventario_app
-   flutter run -t lib/main_c.dart
-   ```
+   - `POST /api/movimientos` con una SALIDA que deje MON-024 por debajo del mínimo y repetir `bajo-minimo`.
+5. Si hay tiempo, mostrar la colección Postman (`docs/postman.json`, 24/24) o el cuadro de mando de Drassxv (#66) como parte del módulo.
 
 ### 9:00 – 10:00 · Limitaciones y cierre
 
-- El backend de C está en el **PR #49** y las pantallas en el **PR #51**; falta que los revise un compañero y se fusionen.
-- Las entidades `Categoria` y `Producto` son las del paquete A; las temporales de C se eliminaron.
-- El `GlobalExceptionHandler` y la configuración son los de #14; C no los duplica.
-- Pendiente probar I8 contra el servicio real de G4 y la prueba visual con backend arrancado.
+- El paquete C está fusionado: backend en el **PR #49** y pantallas en el **PR #51**.
+- Las estadísticas (#65) y el cuadro de mando (#66) son del paquete D (Drassxv); los ajustes de entrega (#63) y los manuales (#64) son míos.
+- Las entidades `Categoria` y `Producto` son las del paquete A; las temporales de C se eliminaron. `GlobalExceptionHandler` y la configuración son los de #14; C no los duplica.
+- I8 está probado con `ComprasClientTest` (servidor HTTP local simulado: 200, error y conexión rechazada) y contra el contrato de G4; el servicio real de Compras no estaba disponible en la demo local, por eso devuelve 503 controlado si no está levantado.
 - Decisión de diseño: valoración a precio de coste, no FIFO/PMP, por el alcance de la práctica.
+- La release `v0.1` incluye el APK final; el despliegue completo del ERP con el compose global depende del repositorio común `erp-integracion` y de los demás grupos.
 
 ## Preguntas probables
 
@@ -110,7 +108,7 @@ Porque el contrato de G4 devuelve una lista de proveedores; si no hay ninguno, l
 Con `ComprasClientTest`: un servidor HTTP local simula 200 y 500, y otro test usa una conexión rechazada. En los tres casos se comprueba la respuesta o el 503.
 
 **¿Qué falta para integrarlo?**
-Ya está integrado en local sobre `develop` + #35: se usan las entidades y el CRUD de A, la configuración de #14 y el esqueleto Flutter de #13. Falta abrir el PR, probar I8 contra G4 y conectar las pantallas a la navegación común del paquete D (#42).
+El paquete C está integrado y fusionado en `develop` (PRs #49 y #51): usa las entidades y el CRUD de A, la configuración de #14 y la navegación común del paquete D. La integración con el servicio real de Compras (G4) se configura con `COMPRAS_SERVICE_URL`; cuando Compras está en `:8084` responde 200 con los proveedores y, si no está levantado, 503 controlado. Los manuales (#64) y la release `v0.1` con el APK final están entregados.
 
 **¿Cómo lo ampliarías a varios almacenes?**
 Añadiría una entidad `Almacen` y un stock por producto/almacén; el bajo mínimo y la valoración se calcularían por almacén. Queda fuera del alcance de la práctica.

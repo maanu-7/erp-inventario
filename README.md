@@ -28,7 +28,7 @@ movimientos de stock (entrada / salida / ajuste), alertas de bajo mínimo y valo
 
 ## Estado del proyecto
 
-_Última actualización: 17 de diciembre de 2026._
+_Última actualización: 21 de diciembre de 2026._
 
 ### Sprint 0 · Análisis, diseño y contrato
 
@@ -67,17 +67,24 @@ Objetivo: backend con entidades, reglas de negocio y API REST completa sobre su 
 | C · App: alertas de stock y detalle de producto | @Oli358 | ✅ Hecho (PR #51 fusionado; #41 cerrado) |
 | D · App: navegación, tema, cliente HTTP y ajustes | @Drassxv | ✅ Hecho (PR #53 fusionado; #42 cerrado) |
 | D · CORS para Flutter Web | @Drassxv | ✅ Hecho (PR #52 fusionado; #43 cerrado) |
-| Colección Postman (`docs/postman.json`) | @Pacitochocolatero | ⬜ Pendiente (#44) |
+| Colección Postman (`docs/postman.json`) | @Pacitochocolatero | ✅ Hecho (PR #62 fusionado; #44 cerrado) |
 | Ampliar el capítulo de Odoo y regenerar `analisis.pdf` | @Drassxv · @maanu-7 | ✅ Hecho (PR #54 y #55 fusionados; #48 cerrado) |
-| Entrega E2: etiqueta `v0.1` y demo | @maanu-7 | ⬜ Pendiente (#46) |
+| Entrega E2: etiqueta `v0.1` y demo | @maanu-7 | ✅ Hecho (release `v0.1` con APK; #46 cerrado) |
 
-Los cuatro paquetes están fusionados en `develop` y pasan todos los tests (66 del backend y 37 de la app). Para cerrar el sprint faltan la colección Postman y la etiqueta `v0.1`.
+Los cuatro paquetes están fusionados en `develop` y pasan todos los tests (73 del backend y 40 de la app).
 
-### Sprint 2
+### Sprint 2 · Integración, BI, Docker y entrega
 
 | Tarea | Responsable | Estado |
 |---|---|---|
 | D · Docker: MySQL, backend y app con Docker Compose | @Drassxv | ✅ Hecho (PR #60 fusionado) |
+| D · Estadísticas backend (`GET /api/estadisticas`) | @Drassxv | ✅ Hecho (PR #65 fusionado) |
+| D · Cuadro de mando Flutter con `fl_chart` | @Drassxv | ✅ Hecho (PR #66 fusionado) |
+| C · Integración I8 con Compras (`ComprasClient`, timeout 3 s, 503) | @Oli358 | ✅ Hecho (PR #49 fusionado) |
+| Ajustes de entrega: HTTP Android, CORS del portal y `SERVER_PORT` | @Oli358 | ✅ Hecho (PR #63 fusionado) |
+| Colección Postman verificada contra backend limpio (24/24) | @Oli358 · @Pacitochocolatero | ✅ Hecho (PR #62 fusionado) |
+| Manuales de instalación y usuario (PDF, HTML y capturas) | @Oli358 | ✅ Hecho (PR #64) |
+| Release `v0.1` con APK Android | @Oli358 · @maanu-7 | ✅ Publicada |
 
 El seguimiento diario está en el [tablero del proyecto](https://github.com/users/maanu-7/projects/1).
 
@@ -92,8 +99,10 @@ El seguimiento diario está en el [tablero del proyecto](https://github.com/user
 | Diagrama de casos de uso | [`docs/uml/diagrama-casos-uso.puml`](docs/uml/diagrama-casos-uso.puml) · [imagen](docs/uml/diagrama-casos-uso.png) |
 | Diagrama de estados del stock | [`docs/uml/diagrama-estados-stock.puml`](docs/uml/diagrama-estados-stock.puml) · [imagen](docs/uml/diagrama-estados-stock.png) |
 | Diagrama de secuencia | [`docs/uml/diagrama-secuencia.puml`](docs/uml/diagrama-secuencia.puml) · [imagen](docs/uml/diagrama-secuencia.png) |
-| Paquete C (bajo mínimo, valoración e I8) | [`docs/paquete-c/README.md`](docs/paquete-c/README.md) · [integración](docs/paquete-c/integracion.md) · [colección Bruno](docs/bruno/inventario-c/README.md) |
-| Manuales | [`docs/manual-instalacion.pdf`](docs/manual-instalacion.pdf) · [`docs/manual-usuario.pdf`](docs/manual-usuario.pdf) |
+| Paquete C (bajo mínimo, valoración e I8) | [`docs/paquete-c/README.md`](docs/paquete-c/README.md) · [integración](docs/paquete-c/integracion.md) · [defensa](docs/paquete-c/defensa.md) · [colección Bruno](docs/bruno/inventario-c/README.md) |
+| Manual de instalación | [`docs/manual-instalacion.pdf`](docs/manual-instalacion.pdf) · [fuente HTML](docs/manuales/manual-instalacion.html) |
+| Manual de usuario | [`docs/manual-usuario.pdf`](docs/manual-usuario.pdf) · [fuente HTML](docs/manuales/manual-usuario.html) · [capturas](docs/manuales/capturas/) |
+| Colección Postman | [`docs/postman.json`](docs/postman.json) (24 peticiones con tests automáticos) |
 
 Los diagramas se escriben en PlantUML. Para regenerar las imágenes:
 
@@ -112,9 +121,13 @@ erp-inventario/
 │   ├── analisis/         # Análisis de ERPs y comparativa
 │   ├── analisis.pdf      # Entregable con todos los análisis
 │   ├── bruno/            # Colección Bruno (paquete C)
+│   ├── diario/           # Diarios de trabajo individuales
+│   ├── manuales/         # Fuentes HTML y capturas de los manuales
+│   ├── manual-instalacion.pdf
+│   ├── manual-usuario.pdf
 │   ├── openapi.yaml      # Contrato de la API
-│   └── postman.json      # Colección Postman (pendiente, #44)
-├── docker-compose.yml    # (Sprint 2)
+│   └── postman.json      # Colección Postman
+├── docker-compose.yml    # MySQL + backend + Flutter web
 └── .env.example
 ```
 
@@ -164,7 +177,8 @@ Los tests no necesitan MySQL: `.\mvnw.cmd test`.
 | `DB_PORT` | `3306` | Puerto de MySQL |
 | `DB_NAME` | `inventario` | Nombre de la base de datos |
 | `COMPRAS_SERVICE_URL` | `http://localhost:8084` | Servicio de Compras (G4), para la integración I8 |
-| `CORS_ALLOWED_ORIGINS` | (vacía) | Direcciones desde las que la app web puede llamar a la API, separadas por comas |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:8092,http://127.0.0.1:8092,http://localhost:8080` | Direcciones desde las que la app web puede llamar a la API, separadas por comas |
+| `SERVER_PORT` | `8082` | Puerto del microservicio |
 
 ### App Flutter
 
@@ -177,7 +191,7 @@ flutter run -d chrome --web-port=8092
 
 El puerto 8092 es el que permite `CORS_ALLOWED_ORIGINS` en `.env.example`. Para Android, consulta `flutter devices` y ejecuta `flutter run -d <id>`.
 
-La app se conecta a `http://localhost:8082/api`. En el emulador de Android hay que cambiarla a `http://10.0.2.2:8082/api` en **Ajustes**, que la guarda en el dispositivo.
+La app se conecta a `http://localhost:8082/api`. En el emulador de Android hay que cambiarla a `http://10.0.2.2:8082/api` en **Ajustes**, que la guarda en el dispositivo. En un móvil físico se usa la IP LAN del PC, siempre que la API sea accesible desde su red: con el `docker-compose.yml` actual (puertos publicados en `127.0.0.1`) la demo con Compose está pensada para el propio equipo; para un móvil hay que exponer el puerto en la red (por ejemplo `"8082:8082"` en el compose) o arrancar el backend local.
 
 Los tests no necesitan el backend: `flutter test`.
 
@@ -208,6 +222,10 @@ Si algún servicio falla, consulta sus mensajes con `docker compose logs --tail 
 - Para la integración con Compras, configura `COMPRAS_SERVICE_URL` en `.env` con una dirección accesible desde el contenedor de Spring Boot. Si Compras se ejecuta en el equipo anfitrión con Docker Desktop, usa `http://host.docker.internal:8084`. Dentro del contenedor, `localhost` apunta al propio contenedor.
 - La configuración base guarda los datos de MySQL en el volumen `inventario_data`. Para detener los servicios y conservar los datos, ejecuta `docker compose down`. Evita `docker compose down -v` si quieres conservar el volumen gestionado por Compose.
 - Para volver a arrancar, usa `docker compose up -d`. Si has cambiado el código, añade `--build`.
+
+### Release y APK
+
+La release [`v0.1`](https://github.com/maanu-7/erp-inventario/releases/tag/v0.1) incluye el APK Android `inventario-app-v0.1.apk`, compilado desde `develop` con el cuadro de mando final y el permiso de tráfico HTTP local. Para instalarlo, descarga el APK, permite la instalación desde orígenes desconocidos y ábrelo en el emulador o móvil. La URL de la API se puede cambiar en **Ajustes**: en el emulador usa `http://10.0.2.2:8082/api`.
 
 ## Flujo de trabajo con Git
 
