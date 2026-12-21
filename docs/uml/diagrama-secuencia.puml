@@ -1,0 +1,88 @@
+@startuml diagrama-secuencia
+!pragma layout smetana
+title Grupo 2 · Inventario — Diagrama de secuencia: Ventas registra una SALIDA (I2)
+
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+
+actor "Ventas (G3)" as Ventas
+participant "MovimientoController" as Ctrl
+participant "MovimientoService\n(@Transactional)" as Svc
+participant "MovimientoStockRepository" as MovRepo
+participant "ProductoRepository" as ProdRepo
+database "MySQL" as DB
+
+Ventas -> Ctrl : POST /api/movimientos\n(productoId, tipo=SALIDA, origen=VENTA, cantidad,\nreferenciaExterna, referenciaLinea)
+activate Ctrl
+
+Ctrl -> Svc : registrarMovimiento(request)
+activate Svc
+
+' Comprobación de idempotencia antes de validar el stock
+Svc -> MovRepo : findByReferenciaExternaAndReferenciaLinea(\nreferenciaExterna, referenciaLinea)
+activate MovRepo
+MovRepo -> DB : SELECT movimiento_stock
+activate DB
+DB --> MovRepo : Optional<MovimientoStock>
+deactivate DB
+MovRepo --> Svc : Optional<MovimientoStock>
+deactivate MovRepo
+
+alt Movimiento ya existe (idempotencia, incluso con stockActual = 0)
+  note right of Svc
+    No se valida ni se actualiza el stock.
+  end note
+  Svc --> Ctrl : Movimiento existente
+  Ctrl --> Ventas : 200 OK (Movimiento existente)
+
+else No existe movimiento previo
+  Svc -> ProdRepo : findById(productoId)
+  activate ProdRepo
+  ProdRepo -> DB : SELECT producto
+  activate DB
+  DB --> ProdRepo : Optional<Producto>
+  deactivate DB
+  ProdRepo --> Svc : Optional<Producto>
+  deactivate ProdRepo
+
+  alt Producto no encontrado
+    Svc --> Ctrl : Producto no encontrado
+    Ctrl --> Ventas : 404 Not Found
+
+  else Producto inactivo (activo == false)
+    Svc --> Ctrl : Producto inactivo
+    Ctrl --> Ventas : 409 Conflict\n("El producto {sku} está inactivo y no admite movimientos")
+
+  else Stock insuficiente (stockActual == 0 o stockActual < cantidad)
+    Svc --> Ctrl : Stock insuficiente
+    Ctrl --> Ventas : 409 Conflict\n("Stock insuficiente para {sku}: disponible X, solicitado Y")
+
+  else Stock suficiente (stockActual >= cantidad)
+    Svc -> Svc : stockResultante = stockActual - cantidad
+
+    Svc -> ProdRepo : save(producto)
+    activate ProdRepo
+    ProdRepo -> DB : UPDATE producto SET stock_actual = ?
+    activate DB
+    DB --> ProdRepo : OK
+    deactivate DB
+    ProdRepo --> Svc : Producto actualizado
+    deactivate ProdRepo
+
+    Svc -> MovRepo : save(movimientoStock)
+    activate MovRepo
+    MovRepo -> DB : INSERT movimiento_stock
+    activate DB
+    DB --> MovRepo : OK
+    deactivate DB
+    MovRepo --> Svc : MovimientoStock
+    deactivate MovRepo
+
+    Svc --> Ctrl : Movimiento creado
+    Ctrl --> Ventas : 201 Created (Movimiento con stockResultante)
+  end
+end
+
+deactivate Svc
+deactivate Ctrl
+@enduml

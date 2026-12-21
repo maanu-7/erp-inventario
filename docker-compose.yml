@@ -1,0 +1,61 @@
+services:
+
+  inventario-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-inventario}
+      MYSQL_USER: ${DB_USER:-inventario}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Falta DB_ROOT_PASSWORD}
+    volumes:
+      - inventario_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  inventario-service:
+    build:
+      context: ./inventario-service
+    image: inventario-service:local
+    ports:
+      - "127.0.0.1:8082:8082"
+    environment:
+      DB_HOST: inventario-db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-inventario}
+      DB_USER: ${DB_USER:-inventario}
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8092,http://127.0.0.1:8092,http://localhost:8080}
+      COMPRAS_SERVICE_URL: ${COMPRAS_SERVICE_URL:-http://compras-service:8084}
+    depends_on:
+      inventario-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  inventario-app:
+    build:
+      context: ./inventario-app/inventario_app
+      args:
+        API_BASE_URL: ${API_BASE_URL:-http://localhost:8082/api}
+    image: inventario-app:local
+    ports:
+      - "127.0.0.1:8092:80"
+    depends_on:
+      inventario-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  inventario_data:
