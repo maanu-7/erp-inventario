@@ -93,6 +93,7 @@ El seguimiento diario está en el [tablero del proyecto](https://github.com/user
 | Diagrama de estados del stock | [`docs/uml/diagrama-estados-stock.puml`](docs/uml/diagrama-estados-stock.puml) · [imagen](docs/uml/diagrama-estados-stock.png) |
 | Diagrama de secuencia | [`docs/uml/diagrama-secuencia.puml`](docs/uml/diagrama-secuencia.puml) · [imagen](docs/uml/diagrama-secuencia.png) |
 | Paquete C (bajo mínimo, valoración e I8) | [`docs/paquete-c/README.md`](docs/paquete-c/README.md) · [integración](docs/paquete-c/integracion.md) · [colección Bruno](docs/bruno/inventario-c/README.md) |
+| Manuales | [`docs/manual-instalacion.pdf`](docs/manual-instalacion.pdf) · [`docs/manual-usuario.pdf`](docs/manual-usuario.pdf) |
 
 Los diagramas se escriben en PlantUML. Para regenerar las imágenes:
 

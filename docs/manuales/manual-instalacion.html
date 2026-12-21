@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de instalación · Inventario Meseta</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 15mm 15mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2d2a; font-size: 10pt; line-height: 1.38; margin: 0; }
+  h1, h2, h3 { color: #084d45; line-height: 1.2; }
+  h1 { font-size: 22pt; margin: 0 0 8pt; }
+  h2 { font-size: 15pt; margin: 14pt 0 5pt; padding-bottom: 3pt; border-bottom: 1.5px solid #cfe0db; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 10pt 0 4pt; page-break-after: avoid; }
+  p { margin: 0 0 5pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 18pt; }
+  li { margin-bottom: 2pt; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #eef5f3; padding: 1px 4px; border-radius: 3px; color: #0a4d45; }
+  pre { font-family: Consolas, monospace; font-size: 8.8pt; background: #f4f7f6; border: 1px solid #d8e5e0; border-left: 4px solid #1c7a68; border-radius: 6px; padding: 7pt 9pt; white-space: pre-wrap; margin: 4pt 0 8pt; page-break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 5pt 0 8pt; font-size: 9pt; page-break-inside: avoid; }
+  th { background: #084d45; color: #fff; text-align: left; padding: 4.5pt 6pt; }
+  td { border: 1px solid #d6e2de; padding: 4pt 6pt; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7faf9; }
+  .cover { min-height: 245mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; page-break-after: always; }
+  .cover .logo { font-size: 13pt; letter-spacing: 3px; color: #1c7a68; font-weight: 700; margin-bottom: 16pt; }
+  .cover .badge { display: inline-block; background: #084d45; color: #fff; border-radius: 18px; padding: 5pt 16pt; font-size: 10pt; margin-top: 12pt; }
+  .cover h1 { font-size: 30pt; margin-bottom: 4pt; }
+  .cover .sub { font-size: 14pt; color: #41615b; margin-bottom: 24pt; }
+  .cover .meta { margin-top: 34pt; color: #536763; font-size: 10pt; }
+  .lead { background: #eef7f4; border: 1px solid #cfe3dc; border-radius: 8px; padding: 8pt 11pt; margin: 7pt 0 11pt; }
+  .warn { background: #fff6e8; border: 1px solid #f1d3a4; border-left: 4px solid #c77700; border-radius: 6px; padding: 7pt 10pt; margin: 7pt 0 10pt; }
+  .ok { background: #ecf8f1; border: 1px solid #bfe3cf; border-left: 4px solid #1b8a56; border-radius: 6px; padding: 7pt 10pt; margin: 7pt 0 10pt; }
+  .toc td { border: none; padding: 2.5pt 0; background: transparent !important; }
+  .toc .num { width: 24pt; color: #1c7a68; font-weight: 700; }
+  .small { color: #536763; font-size: 9pt; }
+  .page-break { page-break-before: always; }
+  .keep { page-break-inside: avoid; }
+  footer { margin-top: 16pt; border-top: 1px solid #d6e2de; padding-top: 5pt; color: #6a7d78; font-size: 8.5pt; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="logo">ERP MESETA · GRUPO 2</div>
+  <h1>Manual de instalación</h1>
+  <div class="sub">Módulo de Inventario</div>
+  <p style="max-width:130mm;color:#41615b;">Backend Spring Boot 3 (Java 21), base de datos MySQL 8.4, frontal Flutter 3 (Android y web) e integraciones REST con Compras.</p>
+  <div class="badge">Versión 1.0 · Curso 2026-2027</div>
+  <div class="meta">Distribuciones Meseta, S.L.<br>Repositorio: github.com/maanu-7/erp-inventario</div>
+</div>
+
+<h1 style="font-size:18pt;">Contenido</h1>
+<table class="toc">
+  <tr><td class="num">1</td><td>Descripción del módulo y arquitectura</td></tr>
+  <tr><td class="num">2</td><td>Requisitos previos</td></tr>
+  <tr><td class="num">3</td><td>Estructura del repositorio</td></tr>
+  <tr><td class="num">4</td><td>Configuración mediante variables de entorno</td></tr>
+  <tr><td class="num">5</td><td>Instalación y arranque con Docker Compose</td></tr>
+  <tr><td class="num">6</td><td>Instalación y arranque en local</td></tr>
+  <tr><td class="num">7</td><td>Comprobación de la API y pruebas automáticas</td></tr>
+  <tr><td class="num">8</td><td>Integraciones con otros módulos</td></tr>
+  <tr><td class="num">9</td><td>Resolución de problemas frecuentes</td></tr>
+  <tr><td class="num">10</td><td>Documentación y enlaces útiles</td></tr>
+</table>
+
+<h2>1. Descripción del módulo y arquitectura</h2>
+<p>El módulo de <strong>Inventario</strong> gestiona el catálogo de categorías y productos, los movimientos de stock (entrada, salida y ajuste), las alertas de bajo mínimo, la valoración del inventario a precio de coste, los proveedores de cada producto a través de Compras y el cuadro de mando con indicadores.</p>
+
+<table>
+  <tr><th>Componente</th><th>Tecnología</th><th>Puerto</th><th>Descripción</th></tr>
+  <tr><td><code>inventario-service</code></td><td>Java 21 · Spring Boot 3 · Maven</td><td>8082</td><td>API REST, JPA, validación, OpenAPI y actuator</td></tr>
+  <tr><td><code>inventario-db</code></td><td>MySQL 8.4</td><td>3306 (interno)</td><td>Base de datos propia del módulo</td></tr>
+  <tr><td><code>inventario-app</code></td><td>Flutter 3 · Nginx</td><td>8092</td><td>Frontal web y app Android; también se puede ejecutar en el emulador o en un móvil</td></tr>
+  <tr><td>Volumen</td><td><code>inventario_data</code></td><td>—</td><td>Persiste los datos de MySQL entre reinicios</td></tr>
+</table>
+
+<p>El backend se organiza por capas (<code>controller</code>, <code>service</code>, <code>repository</code>, <code>entity</code>, <code>dto</code>, <code>client</code>, <code>config</code> y <code>exception</code>). Los controladores devuelven DTO y todos los errores usan el formato común (<code>timestamp</code>, <code>status</code>, <code>error</code>, <code>message</code>, <code>path</code>).</p>
+
+<div class="lead"><strong>Regla de oro:</strong> el stock solo cambia mediante movimientos. <code>PUT /api/productos/{id}</code> nunca modifica <code>stockActual</code>; una SALIDA que dejaría el stock en negativo devuelve <code>409</code>.</div>
+
+<h2>2. Requisitos previos</h2>
+<h3>2.1. Con Docker (recomendado)</h3>
+<ul>
+  <li><strong>Docker Desktop</strong> en Windows o macOS, o Docker Engine + Docker Compose v2 en Linux.</li>
+  <li>Puertos <strong>8082</strong> (API) y <strong>8092</strong> (frontal web) libres en el equipo.</li>
+  <li>No hace falta instalar Java, Maven ni Flutter para levantar el módulo con Docker.</li>
+</ul>
+
+<h3>2.2. En local (sin Docker)</h3>
+<ul>
+  <li><strong>JDK 21</strong> (Maven Wrapper incluido en el repositorio; no hace falta instalar Maven).</li>
+  <li><strong>MySQL 8.x</strong> en el puerto 3306.</li>
+  <li><strong>Flutter 3.x</strong> (canal stable) y Android SDK/emulador si se quiere probar el APK.</li>
+</ul>
+
+<h2>3. Estructura del repositorio</h2>
+<pre>erp-inventario/
+├── inventario-service/        # Backend Spring Boot (API REST en :8082)
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── src/main/resources/data.sql
+├── inventario-app/inventario_app/   # Frontal Flutter (Android + web)
+│   ├── Dockerfile
+│   └── lib/ (models, providers, screens, services, widgets)
+├── docs/                      # Contrato, análisis, UML, manuales y colecciones
+├── docker-compose.yml         # MySQL + backend + Flutter web
+└── .env.example               # Plantilla de variables de entorno</pre>
+
+<h2>4. Configuración mediante variables de entorno</h2>
+<p>Copia la plantilla y edita los valores. El archivo <code>.env</code> nunca se sube al repositorio (está incluido en <code>.gitignore</code>).</p>
+<pre># En PowerShell
+Copy-Item .env.example .env
+# En Linux/macOS
+cp .env.example .env</pre>
+
+<table>
+  <tr><th>Variable</th><th>Valor por defecto</th><th>Uso</th></tr>
+  <tr><td><code>DB_NAME</code></td><td><code>inventario</code></td><td>Nombre de la base de datos</td></tr>
+  <tr><td><code>DB_USER</code></td><td><code>inventario</code></td><td>Usuario de MySQL</td></tr>
+  <tr><td><code>DB_PASSWORD</code></td><td>(obligatoria)</td><td>Contraseña del usuario de la aplicación</td></tr>
+  <tr><td><code>DB_ROOT_PASSWORD</code></td><td>(obligatoria en Docker)</td><td>Contraseña inicial de root de MySQL</td></tr>
+  <tr><td><code>COMPRAS_SERVICE_URL</code></td><td><code>http://compras-service:8084</code></td><td>URL base de Compras para la integración I8</td></tr>
+  <tr><td><code>CORS_ALLOWED_ORIGINS</code></td><td><code>http://localhost:8092,...,http://localhost:8080</code></td><td>Orígenes permitidos para el navegador (frontal y portal)</td></tr>
+  <tr><td><code>API_BASE_URL</code></td><td><code>http://localhost:8082/api</code></td><td>URL de la API incrustada al compilar el Flutter web</td></tr>
+  <tr><td><code>SERVER_PORT</code></td><td><code>8082</code></td><td>Puerto del microservicio</td></tr>
+</table>
+
+<div class="warn"><strong>Importante:</strong> en Windows, usa <code>DB_PASSWORD</code> y <code>DB_ROOT_PASSWORD</code> distintas y evita caracteres que compliquen el shell. En Docker, el backend se conecta a <code>inventario-db:3306</code>; <code>localhost</code> dentro del contenedor apunta al propio contenedor.</div>
+
+<h2>5. Instalación y arranque con Docker Compose</h2>
+<p>Ejecuta los comandos desde la raíz del repositorio:</p>
+<pre>docker compose up -d --build
+docker compose ps</pre>
+<p>La primera compilación puede tardar varios minutos porque descarga las imágenes base de Maven, Flutter y MySQL. Cuando los tres servicios aparezcan como <em>healthy</em>:</p>
+<ul>
+  <li>Frontal web: <code>http://localhost:8092</code></li>
+  <li>API REST: <code>http://localhost:8082/api/productos</code></li>
+  <li>Salud del backend: <code>http://localhost:8082/actuator/health</code></li>
+  <li>Swagger UI: <code>http://localhost:8082/swagger-ui.html</code></li>
+  <li>Contrato OpenAPI: <code>http://localhost:8082/v3/api-docs</code></li>
+</ul>
+<div class="warn"><strong>Acceso desde otros dispositivos:</strong> el <code>docker-compose.yml</code> publica los puertos solo en <code>127.0.0.1</code> (<code>127.0.0.1:8082:8082</code> y <code>127.0.0.1:8092:80</code>). Por eso la demo con Compose está pensada para el propio equipo (navegador y emulador Android en ese PC). Desde un móvil físico de la red local no basta con usar la IP del PC y abrir el firewall: hay que exponer la API en la red, por ejemplo cambiando el mapeo a <code>"8082:8082"</code> en <code>docker-compose.yml</code> o usando un backend local accesible desde la red.</div>
+
+<h3>5.1. Datos y volumen persistente</h3>
+<p>Al arrancar, Hibernate crea las tablas y <code>data.sql</code> carga las 3 categorías y los 6 productos del enunciado (inserciones idempotentes con <code>INSERT IGNORE</code>). Los datos se guardan en el volumen <code>inventario_data</code> y se conservan al reiniciar.</p>
+<pre>docker compose down        # detiene los servicios y conserva los datos
+docker compose up -d       # vuelve a arrancar
+docker compose down -v     # ATENCIÓN: borra también el volumen de MySQL</pre>
+
+<h3>5.2. Actualizar el código o el frontal</h3>
+<pre>docker compose up -d --build inventario-app   # si cambias API_BASE_URL o el Flutter
+docker compose up -d --build                  # si cambias backend o compose
+docker compose logs --tail 50 inventario-service</pre>
+
+<h2>6. Instalación y arranque en local</h2>
+<h3>6.1. Base de datos MySQL</h3>
+<p>Crea la base de datos y el usuario (con un usuario administrador de MySQL):</p>
+<pre>CREATE DATABASE inventario CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'inventario'@'localhost' IDENTIFIED BY 'TU_CLAVE';
+GRANT ALL PRIVILEGES ON inventario.* TO 'inventario'@'localhost';
+FLUSH PRIVILEGES;</pre>
+<p>Copia <code>.env.example</code> como <code>.env</code> en la raíz o en <code>inventario-service/</code> y pon la contraseña en <code>DB_PASSWORD</code>.</p>
+
+<h3>6.2. Backend Spring Boot</h3>
+<pre>cd inventario-service
+.\mvnw.cmd spring-boot:run     # Windows
+./mvnw spring-boot:run         # Linux/macOS</pre>
+<p>El servicio escucha en <code>http://localhost:8082</code>. Si no se define <code>SERVER_PORT</code>, usa 8082 por defecto.</p>
+
+<h3>6.3. Frontal Flutter</h3>
+<pre>cd inventario-app/inventario_app
+flutter pub get
+flutter run -d chrome          # navegador web
+flutter run                    # emulador Android o dispositivo conectado
+flutter test                    # pruebas de la app</pre>
+<ul>
+  <li><strong>Emulador Android (arranque local o Docker):</strong> la URL de la API debe ser <code>http://10.0.2.2:8082/api</code>, porque <code>10.0.2.2</code> apunta al <code>localhost</code> del PC. Se puede cambiar en <strong>Ajustes</strong> o al compilar con <code>--dart-define=API_BASE_URL=http://10.0.2.2:8082/api</code>.</li>
+  <li><strong>Móvil físico con arranque local (sin Docker):</strong> el backend Spring Boot escucha en todas las interfaces del PC; usa la IP LAN del PC (por ejemplo <code>http://192.168.1.50:8082/api</code>) en <strong>Ajustes</strong> y abre el puerto 8082 en el firewall.</li>
+  <li><strong>Móvil físico con Docker Compose:</strong> el compose actual publica <code>127.0.0.1:8082:8082</code>, así que solo es accesible desde el propio PC. La demo con Compose está pensada para ese equipo; para un móvil físico hay que exponer la API en su red (por ejemplo con el mapeo <code>"8082:8082"</code> en <code>docker-compose.yml</code>) y usar la IP LAN del PC en <strong>Ajustes</strong>.</li>
+  <li>Para compilar el APK: <code>flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:8082/api</code>.</li>
+</ul>
+
+<h2>7. Comprobación de la API y pruebas automáticas</h2>
+<pre># Backend: 73 tests (H2 en memoria, no necesita MySQL)
+cd inventario-service
+.\mvnw.cmd test
+
+# Flutter: análisis estático y 40 tests
+cd ../inventario-app/inventario_app
+flutter analyze
+flutter test</pre>
+
+<table>
+  <tr><th>Comprobación</th><th>URL / comando</th><th>Resultado esperado</th></tr>
+  <tr><td>Salud</td><td><code>GET /actuator/health</code></td><td><code>{"status":"UP"}</code></td></tr>
+  <tr><td>Productos semilla</td><td><code>GET /api/productos</code></td><td>6 productos</td></tr>
+  <tr><td>Valoración</td><td><code>GET /api/inventario/valoracion</code></td><td>8850,00 € y 301 unidades con los datos semilla</td></tr>
+  <tr><td>Bajo mínimo</td><td><code>GET /api/productos/bajo-minimo</code></td><td>Array; vacío si todos están por encima del mínimo</td></tr>
+  <tr><td>Estadísticas</td><td><code>GET /api/estadisticas</code></td><td>KPIs y serie <code>movimientosPorDia</code> (30 días)</td></tr>
+  <tr><td>Swagger / contrato</td><td><code>/swagger-ui.html</code>, <code>/v3/api-docs</code></td><td>Documentación interactiva y JSON OpenAPI</td></tr>
+  <tr><td>Postman / Bruno</td><td><code>docs/postman.json</code>, <code>docs/bruno/inventario-c/</code></td><td>Colecciones de peticiones del módulo</td></tr>
+</table>
+
+<h2>8. Integraciones con otros módulos</h2>
+<table>
+  <tr><th>Código</th><th>Dirección</th><th>Endpoint</th><th>Uso</th></tr>
+  <tr><td>I2</td><td>Ventas → Inventario</td><td><code>GET /api/productos/{id}</code> · <code>POST /api/movimientos</code></td><td>Precio, IVA, stock y SALIDA al servir un pedido</td></tr>
+  <tr><td>I4</td><td>Compras → Inventario</td><td><code>GET /api/productos/bajo-minimo</code> · <code>POST /api/movimientos</code></td><td>Propuesta de reposición y ENTRADA al recibir un pedido</td></tr>
+  <tr><td>I8</td><td>Inventario → Compras</td><td><code>GET /api/catalogo?productoId=</code> (servicio Compras)</td><td>Proveedores y precios de compra de un producto</td></tr>
+</table>
+<p>Los clientes REST usan timeout de 3 s. Si Compras no responde, <code>GET /api/productos/{id}/proveedores</code> devuelve <code>503</code> con mensaje claro; si el producto no existe en Inventario, <code>404</code>. En el compose global, <code>COMPRAS_SERVICE_URL</code> debe apuntar a <code>http://compras-service:8084</code>.</p>
+
+<h2>9. Resolución de problemas frecuentes</h2>
+<table>
+  <tr><th>Problema</th><th>Causa probable</th><th>Solución</th></tr>
+  <tr><td><code>puerto 8082/8092 en uso</code></td><td>Otro proceso o contenedor está escuchando</td><td>Libéralo o cambia el mapeo de puertos del compose</td></tr>
+  <tr><td>Docker no arranca</td><td>Docker Desktop está detenido</td><td>Abre Docker Desktop y espera a que el motor esté listo</td></tr>
+  <tr><td>Backend no conecta a MySQL</td><td>Variables <code>DB_*</code> incorrectas o MySQL aún arrancando</td><td>Revisa <code>.env</code> y espera al healthcheck; consulta <code>docker compose logs</code></td></tr>
+  <tr><td>Error CORS en el navegador</td><td>Origen no incluido en <code>CORS_ALLOWED_ORIGINS</code></td><td>Añade <code>http://localhost:8092</code>, <code>http://127.0.0.1:8092</code> y <code>http://localhost:8080</code></td></tr>
+  <tr><td>La app Android no conecta</td><td>URL <code>localhost</code> dentro del emulador, falta tráfico HTTP o API no accesible desde la red</td><td>Usa <code>10.0.2.2</code> en el emulador, comprueba <code>usesCleartextTraffic</code> en el manifiesto y, en móvil físico, que la API esté expuesta en la red (el compose actual usa <code>127.0.0.1</code>)</td></tr>
+  <tr><td>Proveedores devuelve 503</td><td>Compras no está arrancado o la URL no es accesible desde el contenedor</td><td>Arranca Compras o ajusta <code>COMPRAS_SERVICE_URL</code>; es el comportamiento esperado si cae</td></tr>
+  <tr><td>Quiero empezar de cero en Docker</td><td>Datos persistidos en el volumen</td><td><code>docker compose down -v</code> y después <code>docker compose up -d --build</code></td></tr>
+</table>
+
+<h2>10. Documentación y enlaces útiles</h2>
+<ul>
+  <li><code>README.md</code>: descripción, estado del proyecto y comandos principales.</li>
+  <li><code>docs/openapi.yaml</code> y <code>docs/Contrato_API_Inventario.docx</code>: contrato de la API.</li>
+  <li><code>docs/analisis.pdf</code>: análisis de ERP-CRM y comparativa.</li>
+  <li><code>docs/uml/</code>: diagramas de clases, casos de uso, secuencia y estados.</li>
+  <li><code>docs/manual-usuario.pdf</code>: guía de uso del frontal.</li>
+  <li><code>docs/postman.json</code> y <code>docs/bruno/inventario-c/</code>: colecciones de pruebas.</li>
+  <li>Repositorio: <code>https://github.com/maanu-7/erp-inventario</code></li>
+</ul>
+
+<footer>ERP Meseta · Grupo 2 · Módulo de Inventario · Manual de instalación · Versión 1.0</footer>
+</body>
+</html>
