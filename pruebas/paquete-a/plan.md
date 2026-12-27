@@ -75,8 +75,8 @@ mantiene igual en todo el documento:
 redondeo comercial** (si la tercera cifra decimal es 5 o más, se sube).
 
 **Cómo se calcula:** para evitar los errores de los números `double` (en un
-`double`, 0,055 se guarda como 0,0549999… y se redondearía mal a 0,05), el
-precio se trabaja en **céntimos enteros**:
+`double`, 0,605 se guarda como 0,6049999… y al redondearlo a 2 decimales puede
+dar 0,60 en vez de 0,61), el precio se trabaja en **céntimos enteros**:
 `centimosConIva = (centimos × (100 + iva) + 50) ~/ 100`.
 
 **Entrada válida:** precio entre 0,01 € y 99.999.999,99 € (lo que acepta la API)
