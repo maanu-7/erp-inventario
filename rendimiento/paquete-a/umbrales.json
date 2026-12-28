@@ -1,0 +1,27 @@
+{
+  "paquete": "A",
+  "descripcion": "Umbrales de aceptación del paquete A de Inventario. Justificación en pruebas/paquete-a/plan.md, apartado 4.",
+  "jmeter": {
+    "peticiones": {
+      "GET producto por id": { "p95Ms": 300 },
+      "GET busqueda productos": { "p95Ms": 800 },
+      "POST producto": { "p95Ms": 1000 }
+    },
+    "errorPctMax": 0.1,
+    "rendimientoMinPorSegundo": 10
+  },
+  "flutter": {
+    "fotogramaMedioMsMax": 16,
+    "fotogramaMaxMs": 50
+  },
+  "lighthouse": {
+    "accesibilidadMin": 85,
+    "buenasPracticasMin": 90
+  },
+  "zap": {
+    "alertasAltasMax": 0
+  },
+  "cobertura": {
+    "lineasModeloPctMin": 90
+  }
+}
