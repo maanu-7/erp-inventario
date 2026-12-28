@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../modelo/precios.dart';
+import '../modelo/validaciones_producto.dart';
 import '../models/categoria.dart';
 import '../models/producto.dart';
 import '../models/producto_datos.dart';
@@ -26,7 +28,7 @@ class ProductoFormScreen extends StatefulWidget {
 }
 
 class _ProductoFormScreenState extends State<ProductoFormScreen> {
-  static const ivasValidos = [21, 10, 4];
+  static final ivasValidos = tiposIvaValidos.reversed.toList();
 
   final _form = GlobalKey<FormState>();
   late final Producto? _p = widget.producto;
@@ -68,39 +70,11 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
     super.dispose();
   }
 
-  // ---------- Validaciones (las mismas reglas que la API) ----------
-
-  static String? _obligatorio(String? valor, int maximo) {
-    final texto = valor?.trim() ?? '';
-    if (texto.isEmpty) return 'Campo obligatorio.';
-    if (texto.length > maximo) return 'Máximo $maximo caracteres.';
-    return null;
-  }
-
-  static String? _opcional(String? valor, int maximo) {
-    final texto = valor?.trim() ?? '';
-    return texto.length > maximo ? 'Máximo $maximo caracteres.' : null;
-  }
-
-  /// Precio positivo con 2 decimales como máximo. Acepta coma o punto.
-  static String? _validarPrecio(String? valor) {
-    final texto = valor?.trim() ?? '';
-    if (texto.isEmpty) return 'Campo obligatorio.';
-    if (!RegExp(r'^\d{1,8}([.,]\d{1,2})?$').hasMatch(texto)) {
-      return 'Número con 2 decimales como máximo, por ejemplo 149,90.';
-    }
-    if (_leerPrecio(texto) <= 0) return 'Debe ser mayor que 0.';
-    return null;
-  }
+  // Las validaciones y el cálculo del precio con IVA están en lib/modelo/,
+  // separados de la pantalla para poder probarlos sin widgets.
 
   static double _leerPrecio(String texto) =>
-      double.parse(texto.trim().replaceAll(',', '.'));
-
-  static String? _validarStockMinimo(String? valor) {
-    final numero = int.tryParse(valor?.trim() ?? '');
-    if (numero == null || numero < 0) return 'Número entero de 0 en adelante.';
-    return null;
-  }
+      leerPrecioEnCentimos(texto) / 100;
 
   static String? _textoOpcional(TextEditingController c) =>
       c.text.trim().isEmpty ? null : c.text.trim();
@@ -166,14 +140,14 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                       enabled: !_guardando,
                       textCapitalization: TextCapitalization.characters,
                       decoration: const InputDecoration(labelText: 'SKU *'),
-                      validator: (v) => _obligatorio(v, 30),
+                      validator: (v) => validarTextoObligatorio(v, 30),
                     ),
                     separacion,
                     TextFormField(
                       controller: _nombre,
                       enabled: !_guardando,
                       decoration: const InputDecoration(labelText: 'Nombre *'),
-                      validator: (v) => _obligatorio(v, 120),
+                      validator: (v) => validarTextoObligatorio(v, 120),
                     ),
                     separacion,
                     TextFormField(
@@ -184,7 +158,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Descripción',
                       ),
-                      validator: (v) => _opcional(v, 500),
+                      validator: (v) => validarTextoOpcional(v, 500),
                     ),
                     separacion,
                     DropdownButtonFormField<int>(
@@ -213,7 +187,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Precio de coste (€) *',
                         ),
-                        validator: _validarPrecio,
+                        validator: validarPrecio,
                       ),
                       TextFormField(
                         controller: _precioVenta,
@@ -224,7 +198,9 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Precio de venta (€) *',
                         ),
-                        validator: _validarPrecio,
+                        // Redibuja el precio con IVA mientras se escribe.
+                        onChanged: (_) => setState(() {}),
+                        validator: validarPrecio,
                       ),
                     ),
                     separacion,
@@ -247,8 +223,13 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Stock mínimo *',
                         ),
-                        validator: _validarStockMinimo,
+                        validator: validarStockMinimo,
                       ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      textoPrecioConIva(_precioVenta.text, _iva),
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
                     separacion,
                     TextFormField(
@@ -258,7 +239,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                         labelText: 'Ubicación',
                         hintText: 'Por ejemplo, A-03',
                       ),
-                      validator: (v) => _opcional(v, 30),
+                      validator: (v) => validarTextoOpcional(v, 30),
                     ),
                     separacion,
                     Text(

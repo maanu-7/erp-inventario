@@ -11,10 +11,21 @@ tiene su propia carpeta y su propio apartado en este archivo.
 | Ejercicio | Contenido | Archivos |
 |---|---|---|
 | 1 | Plan de pruebas, casos, umbrales y trazabilidad | [`plan.md`](paquete-a/plan.md) · [`umbrales.json`](../rendimiento/paquete-a/umbrales.json) |
+| 2 | Pruebas unitarias y de componentes, informes y cobertura | [`lib/modelo/`](../inventario-app/inventario_app/lib/modelo) · [`test/modelo/`](../inventario-app/inventario_app/test/modelo) · [`formulario_producto_test.dart`](../inventario-app/inventario_app/test/formulario_producto_test.dart) · [`tool/pruebas.dart`](../inventario-app/inventario_app/tool/pruebas.dart) |
+
+Para pasar las pruebas de la app y generar los informes (JUnit y cobertura en
+`informes/flutter/`), desde `inventario-app/inventario_app/`:
+
+```
+flutter pub get
+dart run tool/pruebas.dart
+```
 
 ### Uso de asistentes de IA
 
+He usado Claude (chat y Claude Code) como apoyo en estos ejercicios:
+
 | Ejercicio | Herramienta | Para qué |
 |---|---|---|
-| 1 | Claude | Redacción del plan de pruebas: riesgos, diseño de casos, umbrales con su justificación y matriz de trazabilidad. |
-| 1 | Claude Code | Comprobación de los cálculos de IVA, corrección del ejemplo de redondeo con `double` y subida de los archivos al repositorio. |
+| 1 | Claude | Apoyo en la redacción del plan (riesgos, casos, umbrales y trazabilidad) y en la comprobación de los cálculos. |
+| 2 | Claude | Apoyo en la programación de `lib/modelo/`, las pruebas y el script de informes, y en la revisión y subida de los cambios. |
