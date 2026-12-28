@@ -2,7 +2,7 @@
 
 Autor: @maanu-7 · Módulo: Inventario (G2) · Paquete: A · Frontal: Flutter
 
-Este plan cubre el ejercicio 1 del cuaderno *Pruebas e informes automatizados*.
+Este plan cubre los ejercicios 1 y 2 del cuaderno *Pruebas e informes automatizados*.
 Los identificadores de prueba (`U-…`, `C-…`, `API-…`, `E2E-…`, `JM-…`) se usan
 como **prefijo del nombre** de cada prueba en el código, para que la matriz de
 trazabilidad se pueda comprobar buscando el identificador.
@@ -44,7 +44,7 @@ mantiene igual en todo el documento:
 | API de categorías | `GET/POST /api/categorias`, `GET/PUT/DELETE /api/categorias/{id}` |
 | API de productos | `GET /api/productos` (búsqueda `q`, `categoriaId`, `activo`), `GET /api/productos/{id}`, `GET /api/productos/sku/{sku}`, `POST /api/productos`, `PUT/DELETE /api/productos/{id}` |
 | App Flutter | Pantalla de lista de productos (búsqueda y filtro) y formulario de alta y modificación |
-| Lógica de la app | `validarPrecio` (validación) y `precioConIva` (cálculo, nuevo en este ejercicio), en `lib/modelo/` |
+| Lógica de la app | `validarPrecio` (validación) y `precioConIva` (cálculo, nuevo), y las validaciones de texto y de stock mínimo del formulario, en `lib/modelo/` |
 
 ### 1.2 Qué no se prueba y por qué
 
@@ -102,6 +102,16 @@ e IVA de 4, 10 o 21. Con una entrada no válida, la función lanza un
 | U-IVA-15 | Clase no válida: IVA por encima del máximo | 100,00 | 22 | `ArgumentError` | Unitaria |
 | C-IVA-01 | El formulario muestra el precio con IVA al escribir | 149,90 | 21 | El texto «Precio con IVA: 181,38 €» aparece en pantalla | Componente |
 
+El texto que se enseña en pantalla (`formatearEuros` y `textoPrecioConIva`) tiene
+sus propias pruebas:
+
+| Id | Clase o límite | Entrada | Resultado esperado | Tipo de prueba |
+|---|---|---|---|---|
+| U-EUR-01 | Menos de 1 €: ceros a la izquierda | 6 céntimos | «0,06 €» | Unitaria |
+| U-EUR-02 | Separador de miles en el importe máximo | 12.099.999.999 céntimos | «120.999.999,99 €» | Unitaria |
+| U-EUR-03 | Texto con precio válido | `149,90` e IVA 21 | «Precio con IVA: 181,38 €» | Unitaria |
+| U-EUR-04 | Texto con precio no válido | `1,999` e IVA 21 | «Precio con IVA: —» | Unitaria |
+
 ### 2.2 Regla con validación · Precio de coste y de venta (`validarPrecio`)
 
 **Regla** (la misma en la app y en la API):
@@ -136,6 +146,9 @@ nombre del campo en `message` (por ejemplo `precioVenta: …`).
 | U-PRE-16 | Clase no válida: letras | `12a` | «Número con 2 decimales…» | Unitaria |
 | U-PRE-17 | Clase no válida: separador de miles | `1.000,50` | «Número con 2 decimales…» | Unitaria |
 | U-PRE-18 | Clase no válida: separador sin decimales | `12,` | «Número con 2 decimales…» | Unitaria |
+| U-PRE-19 | Clase no válida: sin valor | `null` | «Campo obligatorio.» | Unitaria |
+| U-PRE-20 | Paso a céntimos (`leerPrecioEnCentimos`) | `149,90` · `149.9` · ` 8,5 ` · `149` | 14990 · 14990 · 850 · 14900 | Unitaria |
+| U-PRE-21 | Paso a céntimos de un texto que no es un precio | `12a` | `FormatException` | Unitaria |
 
 Pruebas de API de esta regla (con el resto de campos válidos, `POST /api/productos`):
 
@@ -153,6 +166,23 @@ Pruebas de API de esta regla (con el resto de campos válidos, `POST /api/produc
 | C-FRM-01 | Pulsar «Guardar» con el precio de venta vacío | Se ve «Campo obligatorio.» bajo el campo |
 | C-FRM-02 | Pulsar «Guardar» con un precio de `1,999` | Se ve el error de formato y el `MockClient` ha recibido **0 peticiones** |
 | C-FRM-03 | Datos válidos, pero la API simulada responde 400 con `message` | Se muestra ese `message` en un aviso (SnackBar) y la pantalla no se cierra |
+
+### 2.4 Otras validaciones del formulario
+
+Al separar la lógica de la pantalla (ejercicio 2), estas validaciones también
+han pasado a `lib/modelo/` y tienen sus pruebas:
+
+| Id | Clase o límite | Entrada | Resultado esperado | Tipo de prueba |
+|---|---|---|---|---|
+| U-TXT-01 | Obligatorio: vacío, solo espacios o sin valor | `` · `   ` · `null` | «Campo obligatorio.» | Unitaria |
+| U-TXT-02 | SKU: límite de longitud (válido) | 30 caracteres | Válido | Unitaria |
+| U-TXT-03 | SKU: vecino no válido | 31 caracteres | «Máximo 30 caracteres.» | Unitaria |
+| U-TXT-04 | Los espacios de los extremos no cuentan | 30 caracteres con espacios alrededor | Válido | Unitaria |
+| U-TXT-05 | Descripción opcional: vacía, límite y vecino | vacía · 500 · 501 caracteres | Válido · Válido · «Máximo 500 caracteres.» | Unitaria |
+| U-STK-01 | Stock mínimo: límite inferior (válido) | `0` | Válido | Unitaria |
+| U-STK-02 | Stock mínimo: vecino no válido | `-1` | «Número entero de 0 en adelante.» | Unitaria |
+| U-STK-03 | Clases no válidas: decimales, letras, vacío o sin valor | `2,5` · `cinco` · `` · `null` | «Número entero de 0 en adelante.» | Unitaria |
+| U-STK-04 | Clase válida: entero positivo con espacios | ` 5 ` | Válido | Unitaria |
 
 ---
 
@@ -219,6 +249,23 @@ Los mismos valores están en [`rendimiento/paquete-a/umbrales.json`](../../rendi
 | ZAP · alertas de nivel medio | WARN, salvo las justificadas como IGNORE en `zap-reglas.tsv` | Se revisan una a una; ninguna media se ignora sin un motivo concreto del proyecto. |
 | Cobertura de líneas de `lib/modelo/` (ejercicio 2) | **≥ 90 %** | Son funciones puras y pequeñas (`validarPrecio`, `precioConIva`) que se pueden probar sin pantalla ni servidor. Un fallo en ellas da precios mal calculados (riesgo R1), así que deben estar cubiertas casi al completo. |
 
+### 4.1 Cobertura de la lógica
+
+- **Por qué 90 % y no menos:** en `lib/modelo/` está el cálculo del precio con
+  IVA y la validación de los precios que Ventas copia en sus pedidos. Son unas
+  40 líneas: con un 90 % solo podrían quedar sin probar unas 4, menos que el
+  cuerpo de cualquiera de las dos reglas principales.
+- **Por qué no se exige el 100 %:** para que añadir una línea defensiva que no
+  se puede provocar desde el formulario no ponga en rojo la ejecución.
+- **Por qué solo `lib/modelo/`:** las pantallas y los servicios se comprueban
+  con pruebas de componente y, en el ejercicio 3, de API y E2E.
+- **Líneas sin cubrir:** ninguna al cerrar el ejercicio 2. Si aparece alguna,
+  sale en rojo en `informes/flutter/cobertura/index.html` y se explica aquí.
+
+El porcentaje exacto lo calcula `dart run tool/pruebas.dart` (desde
+`inventario-app/inventario_app/`), que termina con código 1 si no llega al umbral
+o si falla alguna prueba.
+
 ---
 
 ## 5. Matriz de trazabilidad
@@ -229,12 +276,12 @@ el código empieza por este identificador.
 
 | Requisito | Descripción | Pruebas | Estado |
 |---|---|---|---|
-| REQ-A01 | El precio con IVA se calcula con redondeo comercial a 2 decimales | U-IVA-01 a U-IVA-09, C-IVA-01 | Pendiente (ej. 2) |
-| REQ-A02 | El cálculo del precio con IVA rechaza precios e IVA no válidos | U-IVA-10 a U-IVA-15 | Pendiente (ej. 2) |
-| REQ-A03 | Los precios son obligatorios, mayores que 0 y con hasta 8 cifras enteras y 2 decimales | U-PRE-01 a U-PRE-18, API-PRE-01 a API-PRE-04 | Pendiente (ej. 2 y 3) |
-| REQ-A04 | El formulario no envía nada si hay errores de validación | C-FRM-01, C-FRM-02 | Pendiente (ej. 2) |
-| REQ-A05 | El formulario muestra el mensaje de la API cuando responde 400 | C-FRM-03 | Pendiente (ej. 2) |
-| REQ-A06 | El IVA solo puede ser 4, 10 o 21 | API-PRO-05, U-IVA-13 a U-IVA-15 | Pendiente (ej. 2 y 3) |
+| REQ-A01 | El precio con IVA se calcula con redondeo comercial a 2 decimales | U-IVA-01 a U-IVA-09, U-EUR-01 a U-EUR-04, C-IVA-01 | Hecho |
+| REQ-A02 | El cálculo del precio con IVA rechaza precios e IVA no válidos | U-IVA-10 a U-IVA-15 | Hecho |
+| REQ-A03 | Los precios son obligatorios, mayores que 0 y con hasta 8 cifras enteras y 2 decimales | U-PRE-01 a U-PRE-21, API-PRE-01 a API-PRE-04 | Hecho `U-` · Pendiente `API-` (ej. 3) |
+| REQ-A04 | El formulario no envía nada si hay errores de validación | C-FRM-01, C-FRM-02 | Hecho |
+| REQ-A05 | El formulario muestra el mensaje de la API cuando responde 400 | C-FRM-03 | Hecho |
+| REQ-A06 | El IVA solo puede ser 4, 10 o 21 | API-PRO-05, U-IVA-13 a U-IVA-15 | Hecho `U-` · Pendiente `API-` (ej. 3) |
 | REQ-A07 | El SKU es único sin distinguir mayúsculas | API-PRO-02, API-PRO-11 | Pendiente (ej. 3) |
 | REQ-A08 | El producto debe tener una categoría existente | API-PRO-03, API-PRO-04 | Pendiente (ej. 3) |
 | REQ-A09 | Un producto nuevo se crea activo y con stock 0 | API-PRO-01 | Pendiente (ej. 3) |
@@ -248,6 +295,8 @@ el código empieza por este identificador.
 | REQ-A17 | Un doble clic en «Guardar» no crea dos productos | E2E-03 | Pendiente (ej. 3) |
 | REQ-A18 | Alta de producto de principio a fin desde la app | E2E-01 | Pendiente (ej. 3) |
 | REQ-A19 | Tiempos y errores dentro de los umbrales del apartado 4 | JM-01 (normal), JM-02 (hora punta), JM-03 (estrés) | Pendiente (ej. 4) |
+| REQ-A20 | SKU y nombre obligatorios, y textos con longitud máxima | U-TXT-01 a U-TXT-05 | Hecho |
+| REQ-A21 | El stock mínimo es un número entero de 0 en adelante | U-STK-01 a U-STK-04 | Hecho |
 
 Recorridos E2E previstos (ejercicio 3): **E2E-01** dar de alta un producto y
 encontrarlo con el buscador; **E2E-02** dar de baja un producto y comprobar que
