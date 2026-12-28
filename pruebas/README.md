@@ -23,9 +23,9 @@ dart run tool/pruebas.dart
 
 ### Uso de asistentes de IA
 
+He usado Claude (chat y Claude Code) como apoyo en estos ejercicios:
+
 | Ejercicio | Herramienta | Para qué |
 |---|---|---|
-| 1 | Claude | Redacción del plan de pruebas: riesgos, diseño de casos, umbrales con su justificación y matriz de trazabilidad. |
-| 1 | Claude Code | Comprobación de los cálculos de IVA, corrección del ejemplo de redondeo con `double` y subida de los archivos al repositorio. |
-| 2 | Claude | Código de `lib/modelo/` y su uso en el formulario, pruebas unitarias y de componentes, y script de informes. |
-| 2 | Claude Code | Revisión y ejecución de las pruebas, corrección de la instalación de `junitreport`, actualización del plan y subida al repositorio. |
+| 1 | Claude | Apoyo en la redacción del plan (riesgos, casos, umbrales y trazabilidad) y en la comprobación de los cálculos. |
+| 2 | Claude | Apoyo en la programación de `lib/modelo/`, las pruebas y el script de informes, y en la revisión y subida de los cambios. |
