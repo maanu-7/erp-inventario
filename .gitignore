@@ -31,3 +31,7 @@ build/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Informes generados por las pruebas (los guarda el workflow como artefacto)
+informes/
+**/coverage/
