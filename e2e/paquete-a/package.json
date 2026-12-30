@@ -1,0 +1,14 @@
+{
+  "name": "pruebas-e2e-paquete-a",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:e2e": "playwright test --project=chromium",
+    "test:repetir": "playwright test --repeat-each=3 --fully-parallel"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

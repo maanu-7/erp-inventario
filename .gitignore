@@ -35,3 +35,7 @@ Thumbs.db
 # Informes generados por las pruebas (los guarda el workflow como artefacto)
 informes/
 **/coverage/
+
+# Playwright
+**/node_modules/
+**/test-results/
