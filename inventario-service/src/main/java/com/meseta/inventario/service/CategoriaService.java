@@ -8,6 +8,7 @@ import com.meseta.inventario.exception.ResourceNotFoundException;
 import com.meseta.inventario.repository.CategoriaRepository;
 import com.meseta.inventario.repository.ProductoRepository;
 import java.util.List;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,8 +39,7 @@ public class CategoriaService {
         if (categorias.existsByNombreIgnoreCase(nombre)) {
             throw nombreRepetido(nombre);
         }
-        Categoria categoria = categorias.save(new Categoria(nombre, datos.descripcion()));
-        return aRespuesta(categoria);
+        return aRespuesta(guardar(new Categoria(nombre, datos.descripcion())));
     }
 
     public CategoriaResponse modificar(Long id, CategoriaRequest datos) {
@@ -50,7 +50,7 @@ public class CategoriaService {
         }
         categoria.setNombre(nombre);
         categoria.setDescripcion(datos.descripcion());
-        return aRespuesta(categoria);
+        return aRespuesta(guardar(categoria));
     }
 
     public void borrar(Long id) {
@@ -61,6 +61,19 @@ public class CategoriaService {
                     .formatted(categoria.getNombre(), numProductos));
         }
         categorias.delete(categoria);
+    }
+
+    /**
+     * Guarda en el momento para detectar el nombre repetido por otra petición simultánea:
+     * las dos pasan la comprobación previa y la clave única de la base de datos rechaza la segunda.
+     */
+    private Categoria guardar(Categoria categoria) {
+        String nombre = categoria.getNombre();
+        try {
+            return categorias.saveAndFlush(categoria);
+        } catch (DataIntegrityViolationException e) {
+            throw nombreRepetido(nombre);
+        }
     }
 
     private Categoria buscar(Long id) {

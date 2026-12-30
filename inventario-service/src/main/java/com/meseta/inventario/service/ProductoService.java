@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,7 +70,7 @@ public class ProductoService {
                 datos.precioCoste(), datos.precioVenta(), datos.iva(), datos.stockMinimo());
         producto.setDescripcion(datos.descripcion());
         producto.setUbicacion(datos.ubicacion());
-        return ProductoResponse.desde(productos.save(producto));
+        return ProductoResponse.desde(guardar(producto));
     }
 
     /** Cambia los datos del producto, pero no su stock ni si está activo. */
@@ -88,7 +89,7 @@ public class ProductoService {
         producto.setIva(datos.iva());
         producto.setStockMinimo(datos.stockMinimo());
         producto.setUbicacion(datos.ubicacion());
-        return ProductoResponse.desde(producto);
+        return ProductoResponse.desde(guardar(producto));
     }
 
     /** Baja lógica: el producto y sus movimientos se conservan. */
@@ -149,6 +150,19 @@ public class ProductoService {
     public List<ProveedorProductoResponse> listarProveedores(Long productoId) {
         buscar(productoId);
         return compras.obtenerProveedores(productoId);
+    }
+
+    /**
+     * Guarda en el momento para detectar el SKU repetido por otra petición simultánea:
+     * las dos pasan la comprobación previa y la clave única de la base de datos rechaza la segunda.
+     */
+    private Producto guardar(Producto producto) {
+        String sku = producto.getSku();
+        try {
+            return productos.saveAndFlush(producto);
+        } catch (DataIntegrityViolationException e) {
+            throw skuRepetido(sku);
+        }
     }
 
     private Producto buscar(Long id) {

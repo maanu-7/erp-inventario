@@ -2,7 +2,7 @@
 
 Autor: @maanu-7 · Módulo: Inventario (G2) · Paquete: A · Frontal: Flutter
 
-Este plan cubre los ejercicios 1 y 2 del cuaderno *Pruebas e informes automatizados*.
+Este plan cubre los ejercicios 1, 2 y 3 del cuaderno *Pruebas e informes automatizados*.
 Los identificadores de prueba (`U-…`, `C-…`, `API-…`, `E2E-…`, `JM-…`) se usan
 como **prefijo del nombre** de cada prueba en el código, para que la matriz de
 trazabilidad se pueda comprobar buscando el identificador.
@@ -228,6 +228,18 @@ el **CRUD completo con sus errores**. Datos semilla usados: categoría 1
 | API-PRO-13 | `DELETE /api/productos/{id}` | Baja lógica | 204; después, `GET` → 200 con `activo` = false |
 | API-PRO-14 | `DELETE /api/productos/999999` | No existe | 404 |
 
+### 3.3 Peticiones simultáneas
+
+| Id | Caso | Esperado |
+|---|---|---|
+| API-CON-01 | 6 altas de producto a la vez con el mismo SKU | Una 201 y cinco 409; solo existe un producto |
+| API-CON-02 | 6 altas de categoría a la vez con el mismo nombre | Una 201 y cinco 409; solo existe una categoría |
+
+API-CON-02 encontró un defecto: cuando dos altas pasaban a la vez la
+comprobación de duplicados, la clave única de MySQL rechazaba la segunda y la API
+respondía **500** en lugar de **409**. Se corrigió en `CategoriaService` y
+`ProductoService`, que tenía el mismo problema.
+
 ---
 
 ## 4. Umbrales de aceptación
@@ -278,30 +290,31 @@ el código empieza por este identificador.
 |---|---|---|---|
 | REQ-A01 | El precio con IVA se calcula con redondeo comercial a 2 decimales | U-IVA-01 a U-IVA-09, U-EUR-01 a U-EUR-04, C-IVA-01 | Hecho |
 | REQ-A02 | El cálculo del precio con IVA rechaza precios e IVA no válidos | U-IVA-10 a U-IVA-15 | Hecho |
-| REQ-A03 | Los precios son obligatorios, mayores que 0 y con hasta 8 cifras enteras y 2 decimales | U-PRE-01 a U-PRE-21, API-PRE-01 a API-PRE-04 | Hecho `U-` · Pendiente `API-` (ej. 3) |
+| REQ-A03 | Los precios son obligatorios, mayores que 0 y con hasta 8 cifras enteras y 2 decimales | U-PRE-01 a U-PRE-21, API-PRE-01 a API-PRE-04 | Hecho |
 | REQ-A04 | El formulario no envía nada si hay errores de validación | C-FRM-01, C-FRM-02 | Hecho |
 | REQ-A05 | El formulario muestra el mensaje de la API cuando responde 400 | C-FRM-03 | Hecho |
-| REQ-A06 | El IVA solo puede ser 4, 10 o 21 | API-PRO-05, U-IVA-13 a U-IVA-15 | Hecho `U-` · Pendiente `API-` (ej. 3) |
-| REQ-A07 | El SKU es único sin distinguir mayúsculas | API-PRO-02, API-PRO-11 | Pendiente (ej. 3) |
-| REQ-A08 | El producto debe tener una categoría existente | API-PRO-03, API-PRO-04 | Pendiente (ej. 3) |
-| REQ-A09 | Un producto nuevo se crea activo y con stock 0 | API-PRO-01 | Pendiente (ej. 3) |
-| REQ-A10 | Modificar un producto no cambia su stock | API-PRO-10 | Pendiente (ej. 3) |
-| REQ-A11 | La baja de un producto es lógica | API-PRO-13, E2E-02 | Pendiente (ej. 3) |
-| REQ-A12 | Consultar un producto por id o SKU; 404 si no existe | API-PRO-06 a API-PRO-08, API-PRO-12, API-PRO-14 | Pendiente (ej. 3) |
-| REQ-A13 | Buscar productos por nombre o SKU | API-PRO-09, E2E-01 | Pendiente (ej. 3) |
-| REQ-A14 | Nombre de categoría obligatorio, de 80 caracteres como máximo y único | API-CAT-02 a API-CAT-05, API-CAT-08 | Pendiente (ej. 3) |
-| REQ-A15 | No se borra una categoría con productos | API-CAT-10 | Pendiente (ej. 3) |
-| REQ-A16 | CRUD de categorías con 404 si no existe | API-CAT-01, API-CAT-06, API-CAT-07, API-CAT-09, API-CAT-11 | Pendiente (ej. 3) |
-| REQ-A17 | Un doble clic en «Guardar» no crea dos productos | E2E-03 | Pendiente (ej. 3) |
-| REQ-A18 | Alta de producto de principio a fin desde la app | E2E-01 | Pendiente (ej. 3) |
+| REQ-A06 | El IVA solo puede ser 4, 10 o 21 | API-PRO-05, U-IVA-13 a U-IVA-15 | Hecho |
+| REQ-A07 | El SKU es único sin distinguir mayúsculas | API-PRO-02, API-PRO-11, API-CON-01 | Hecho |
+| REQ-A08 | El producto debe tener una categoría existente | API-PRO-03, API-PRO-04 | Hecho |
+| REQ-A09 | Un producto nuevo se crea activo y con stock 0 | API-PRO-01 | Hecho |
+| REQ-A10 | Modificar un producto no cambia su stock | API-PRO-10 | Hecho |
+| REQ-A11 | La baja de un producto es lógica | API-PRO-13, E2E-02 | Hecho |
+| REQ-A12 | Consultar un producto por id o SKU; 404 si no existe | API-PRO-06 a API-PRO-08, API-PRO-12, API-PRO-14 | Hecho |
+| REQ-A13 | Buscar productos por nombre o SKU | API-PRO-09, E2E-01 | Hecho |
+| REQ-A14 | Nombre de categoría obligatorio, de 80 caracteres como máximo y único | API-CAT-02 a API-CAT-05, API-CAT-08, API-CON-02 | Hecho |
+| REQ-A15 | No se borra una categoría con productos | API-CAT-10 | Hecho |
+| REQ-A16 | CRUD de categorías con 404 si no existe | API-CAT-01, API-CAT-06, API-CAT-07, API-CAT-09, API-CAT-11 | Hecho |
+| REQ-A17 | Un doble clic en «Guardar» no crea dos productos | E2E-03 | Hecho |
+| REQ-A18 | Alta de producto de principio a fin desde la app | E2E-01 | Hecho |
 | REQ-A19 | Tiempos y errores dentro de los umbrales del apartado 4 | JM-01 (normal), JM-02 (hora punta), JM-03 (estrés) | Pendiente (ej. 4) |
 | REQ-A20 | SKU y nombre obligatorios, y textos con longitud máxima | U-TXT-01 a U-TXT-05 | Hecho |
 | REQ-A21 | El stock mínimo es un número entero de 0 en adelante | U-STK-01 a U-STK-04 | Hecho |
 
-Recorridos E2E previstos (ejercicio 3): **E2E-01** dar de alta un producto y
+Recorridos E2E (ejercicio 3): **E2E-01** dar de alta un producto y
 encontrarlo con el buscador; **E2E-02** dar de baja un producto y comprobar que
 desaparece de los activos; **E2E-03** pulsar dos veces «Guardar» y comprobar que
-solo se crea un producto.
+solo se envía un alta y se crea un producto. Esta última falla (2 altas enviadas)
+si se quita del formulario la protección `_guardando`.
 
 La columna «Estado» se actualiza al terminar cada ejercicio. La trazabilidad
 estará completa cuando todos los identificadores existan en el código.
