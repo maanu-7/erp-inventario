@@ -5,11 +5,11 @@ const A_LA_VEZ = 6;
 
 test('API-CON-01 altas simultáneas con el mismo SKU: una 201 y las demás 409', async ({ api }) => {
   const data = datosProducto();
+  api.retirarSku(data.sku);
   const respuestas = await Promise.all(
     Array.from({ length: A_LA_VEZ }, () => api.http.post('/api/productos', { data })),
   );
   const creados = await api.buscar(data.sku);
-  creados.forEach((p) => api.retirarProducto(p.id));
 
   expect(creados).toHaveLength(1);
   expect(respuestas.map((r) => r.status()).sort()).toEqual([201, ...Array(A_LA_VEZ - 1).fill(409)]);

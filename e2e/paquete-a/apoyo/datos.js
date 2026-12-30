@@ -42,6 +42,7 @@ export const test = base.extend({
   api: async ({ playwright, baseURL, apiURL }, use) => {
     const http = await playwright.request.newContext({ baseURL: apiURL ?? baseURL });
     const productos = [];
+    const skus = [];
     const categorias = [];
     const api = {
       http,
@@ -61,8 +62,8 @@ export const test = base.extend({
         categorias.push(categoria.id);
         return categoria;
       },
-      /** Retira al terminar un producto creado por la propia prueba. */
-      retirarProducto: (id) => productos.push(id),
+      /** Al terminar, aunque la prueba falle, da de baja lo creado con ese SKU. */
+      retirarSku: (sku) => skus.push(sku),
       retirarCategoria: (id) => categorias.push(id),
       async buscar(q) {
         const r = await http.get('/api/productos', { params: { q } });
@@ -71,6 +72,7 @@ export const test = base.extend({
       },
     };
     await use(api);
+    for (const sku of skus) productos.push(...(await api.buscar(sku)).map((p) => p.id));
     for (const id of productos) await http.delete(`/api/productos/${id}`);
     for (const id of categorias) await http.delete(`/api/categorias/${id}`);
     await http.dispose();

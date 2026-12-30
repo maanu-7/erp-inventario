@@ -22,6 +22,7 @@ export default defineConfig({
     ['junit', { outputFile: `${informes}/junit.xml` }],
   ],
   use: {
+    actionTimeout: 15_000,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -32,7 +33,14 @@ export default defineConfig({
     {
       name: 'chromium',
       testDir: './tests/e2e',
-      use: { ...devices['Desktop Chrome'], baseURL: BASE_URL, apiURL: API_URL },
+      workers: 1, // varios navegadores grabando a la vez saturan un PC de 8 GB
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: BASE_URL,
+        apiURL: API_URL,
+        // NAVEGADOR=chrome usa el Chrome instalado en vez del Chromium de Playwright.
+        channel: process.env.NAVEGADOR,
+      },
     },
   ],
 });
