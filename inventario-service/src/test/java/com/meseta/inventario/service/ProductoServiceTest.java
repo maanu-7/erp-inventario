@@ -23,6 +23,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @ExtendWith(MockitoExtension.class)
 class ProductoServiceTest {
@@ -53,7 +54,7 @@ class ProductoServiceTest {
     @Test
     void creaElProductoActivoYConStockCero() {
         when(categorias.findById(2L)).thenReturn(Optional.of(perifericos));
-        when(productos.save(any())).thenAnswer(llamada -> llamada.getArgument(0));
+        when(productos.saveAndFlush(any())).thenAnswer(llamada -> llamada.getArgument(0));
 
         ProductoResponse creado = servicio.crear(datos(" MON-027 "));
 
@@ -70,7 +71,18 @@ class ProductoServiceTest {
         assertThatThrownBy(() -> servicio.crear(datos("MON-024")))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Ya existe un producto con el SKU MON-024");
-        verify(productos, never()).save(any());
+        verify(productos, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void siOtraAltaSimultaneaUsaElMismoSkuResponde409() {
+        when(categorias.findById(2L)).thenReturn(Optional.of(perifericos));
+        when(productos.existsBySkuIgnoreCase("MON-027")).thenReturn(false);
+        when(productos.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("sku"));
+
+        assertThatThrownBy(() -> servicio.crear(datos("MON-027")))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("Ya existe un producto con el SKU MON-027");
     }
 
     @Test
@@ -80,13 +92,14 @@ class ProductoServiceTest {
         assertThatThrownBy(() -> servicio.crear(datos("MON-027")))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Categoría no encontrada con ID: 2");
-        verify(productos, never()).save(any());
+        verify(productos, never()).saveAndFlush(any());
     }
 
     @Test
     void modificarNoCambiaElStock() {
         when(productos.findById(2L)).thenReturn(Optional.of(monitorConStock(6)));
         when(categorias.findById(2L)).thenReturn(Optional.of(perifericos));
+        when(productos.saveAndFlush(any())).thenAnswer(llamada -> llamada.getArgument(0));
 
         ProductoResponse modificado = servicio.modificar(2L, datos("MON-027"));
 

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @ExtendWith(MockitoExtension.class)
 class CategoriaServiceTest {
@@ -37,7 +38,17 @@ class CategoriaServiceTest {
         assertThatThrownBy(() -> servicio.crear(new CategoriaRequest(" Papelería ", null)))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Ya existe una categoría con el nombre Papelería");
-        verify(categorias, never()).save(any());
+        verify(categorias, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void siOtraAltaSimultaneaUsaElMismoNombreResponde409() {
+        when(categorias.existsByNombreIgnoreCase("Cables")).thenReturn(false);
+        when(categorias.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("nombre"));
+
+        assertThatThrownBy(() -> servicio.crear(new CategoriaRequest("Cables", null)))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("Ya existe una categoría con el nombre Cables");
     }
 
     @Test
