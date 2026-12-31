@@ -2,7 +2,7 @@
 
 Autor: @maanu-7 · Módulo: Inventario (G2) · Paquete: A · Frontal: Flutter
 
-Este plan cubre los ejercicios 1, 2 y 3 del cuaderno *Pruebas e informes automatizados*.
+Este plan cubre los ejercicios 1, 2, 3 y 4 del cuaderno *Pruebas e informes automatizados*.
 Los identificadores de prueba (`U-…`, `C-…`, `API-…`, `E2E-…`, `JM-…`) se usan
 como **prefijo del nombre** de cada prueba en el código, para que la matriz de
 trazabilidad se pueda comprobar buscando el identificador.
@@ -283,8 +283,9 @@ o si falla alguna prueba.
 ## 5. Matriz de trazabilidad
 
 Cada requisito de mi paquete con las pruebas que lo cubren. Las pruebas se
-programan en los ejercicios 2 (`U-`, `C-`) y 3 (`API-`, `E2E-`), y su nombre en
-el código empieza por este identificador.
+programan en los ejercicios 2 (`U-`, `C-`), 3 (`API-`, `E2E-`) y 4 (`JM-`, los
+escenarios de `ejecutar.mjs`), y su nombre en el código empieza por este
+identificador.
 
 | Requisito | Descripción | Pruebas | Estado |
 |---|---|---|---|
@@ -306,7 +307,7 @@ el código empieza por este identificador.
 | REQ-A16 | CRUD de categorías con 404 si no existe | API-CAT-01, API-CAT-06, API-CAT-07, API-CAT-09, API-CAT-11 | Hecho |
 | REQ-A17 | Un doble clic en «Guardar» no crea dos productos | E2E-03 | Hecho |
 | REQ-A18 | Alta de producto de principio a fin desde la app | E2E-01 | Hecho |
-| REQ-A19 | Tiempos y errores dentro de los umbrales del apartado 4 | JM-01 (normal), JM-02 (hora punta), JM-03 (estrés) | Pendiente (ej. 4) |
+| REQ-A19 | Tiempos y errores dentro de los umbrales del apartado 4 | JM-01 (normal), JM-02 (hora punta), JM-03 (estrés) | Hecho |
 | REQ-A20 | SKU y nombre obligatorios, y textos con longitud máxima | U-TXT-01 a U-TXT-05 | Hecho |
 | REQ-A21 | El stock mínimo es un número entero de 0 en adelante | U-STK-01 a U-STK-04 | Hecho |
 
@@ -316,5 +317,119 @@ desaparece de los activos; **E2E-03** pulsar dos veces «Guardar» y comprobar q
 solo se envía un alta y se crea un producto. Esta última falla (2 altas enviadas)
 si se quita del formulario la protección `_guardando`.
 
-La columna «Estado» se actualiza al terminar cada ejercicio. La trazabilidad
-estará completa cuando todos los identificadores existan en el código.
+Con el ejercicio 4, todos los identificadores de la matriz existen en el código.
+
+---
+
+## 6. Pruebas de rendimiento (ejercicio 4)
+
+### 6.1 Volumen de datos
+
+Se mide con **2.000 productos** más los 6 de la semilla. Es el catálogo estimado
+en el apartado 0: unos 30 proveedores × 60 referencias ≈ 1.800, con margen hasta
+2.000. En mi paquete el volumen lo marca el catálogo y no los pedidos: la
+búsqueda recorre los productos, y con los 6 de la semilla saldría rápida aunque
+estuviera mal hecha.
+
+Los genera [`sembrar.mjs`](../../rendimiento/paquete-a/sembrar.mjs) con la propia
+API (`POST /api/productos`), así que pasan por las mismas validaciones que un alta
+real. Cada producto se calcula a partir de su número (`VOL-00001` a `VOL-02000`):
+siempre salen los mismos datos, y se puede repetir sin duplicarlos. También escribe
+`productos.csv`, con los id y los textos de búsqueda que usa JMeter.
+
+### 6.2 Cómo se mide
+
+Cada usuario consulta un producto y espera entre 0,5 y 1,5 s entre peticiones. En el 60 % de las
+vueltas además busca en el catálogo (1 de cada 10 búsquedas, sin texto: el listado
+completo que carga la app al abrirse) y en el 10 % da de alta un producto. Es más
+exigente que el uso real (una petición cada 5 s y 10 altas al día): así hay
+suficientes medidas de cada petición en pocos minutos.
+
+Se comprueba el código de respuesta (200 o 201) y que la consulta devuelva el
+producto pedido. Las altas de la prueba se borran al terminar, para que todas las
+ejecuciones partan de los mismos datos.
+
+**Entorno:** un portátil con 4 núcleos y 8 GB en el que están a la vez JMeter, el
+servicio y MySQL (Docker). Se reparten la CPU, así que el punto de ruptura es el
+de este equipo; en un servidor propio sería otro.
+
+### 6.3 Resultados
+
+p95 de cada petición, en ms:
+
+| Ejecución | Usuarios | GET por id (≤ 300) | GET búsqueda (≤ 800) | POST (≤ 1.000) | Errores (≤ 0,1 %) | Peticiones/s | Resultado |
+|---|---|---|---|---|---|---|---|
+| JM-01 · Normal | 5 | 31 | 91 | 48 | 0 % | 4,8 | Cumple |
+| JM-02 · Hora punta | 20 | 18 | 73 | 35 | 0 % | 18,8 (≥ 10) | Cumple |
+| JM-03 · Estrés | 40 | 53 | 129 | 73 | 0 % | 35,2 | Cumple |
+| | 80 | 74 | 137 | 169 | 0 % | 70,5 | Cumple |
+| | 160 | 92 | 138 | 199 | 0 % | 141,0 | Cumple |
+| | **320** | **1.558** | **1.695** | **1.651** | **0,27 %** | 193,7 | **Incumple** |
+| | 320 (repetido) | **1.068** | **1.188** | **1.159** | 0,03 % | 217,4 | **Incumple** |
+
+**Punto de ruptura: 320 usuarios**, y el primer umbral que se incumple es el p95 de
+`GET /api/productos/{id}`. Con 160 todavía se cumple todo, así que la ruptura está
+entre 160 y 320: al menos **8 veces los 20 usuarios de la hora punta**.
+
+El mínimo de 10 peticiones/s se definió para la hora punta y no se exige en carga
+normal: 5 usuarios con esas pausas no pueden llegar a 10.
+
+Un escalón solo se da por roto si falla dos veces, porque en el mismo equipo otro
+programa puede estropear una medida. En los ensayos previos ocurrió: el portátil
+se suspendió a mitad de un escalón y hubo que repetirlo.
+
+### 6.4 Interpretación del estrés
+
+**Qué petición empeora primero.** `GET /api/productos/{id}`. De 160 a 320 usuarios
+su p95 pasa de 92 a 1.558 ms (17 veces más) y el de la búsqueda, de 138 a 1.695
+(12 veces). En otra medida suelta con 320 usuarios (apartado 6.5) fue el **único**
+umbral incumplido: 355 ms. Es la peor noticia para el riesgo R2, porque es la que
+Ventas llama por cada línea de pedido. Un pedido de 10 líneas tardaría más de 15 s
+si todas cayeran en el p95, y algunas llegaron a los 3 s de timeout.
+
+**Media frente a p95.** Con 320 usuarios la consulta por id tiene una mediana de
+193 ms, una media de 458 y un p95 de 1.558. Las tres se separan mucho: la mayoría
+de las peticiones va bien, pero unas pocas muy lentas tiran de la media hacia
+arriba. Mirando solo la media parecería medio segundo aceptable, y en realidad 1 de
+cada 20 consultas tarda más de segundo y medio. Por eso los umbrales son sobre el
+p95. Con 160 usuarios la mediana era de 5 ms.
+
+**Evolución (*Response Times Over Time*).** Mientras entran los usuarios (primeros
+15 s) los tiempos se disparan: la consulta por id pasa de 186 ms de media en los
+primeros 10 s a 1.122 en los 10 siguientes. Después baja, pero no se recupera: oscila
+entre 215 y 640 ms hasta el final. Las tres peticiones suben y bajan **a la vez**,
+aunque una lea una fila y otra recorra la tabla. Eso indica que esperan por un
+recurso común. Además, al doblar los usuarios las peticiones por segundo solo
+suben de 141 a 194: el servicio está saturado.
+
+### 6.5 Hipótesis sobre la causa
+
+**La búsqueda recorre la tabla entera y ocupa las conexiones a la base de datos; la
+consulta por id, que es rápida, espera a que quede una libre.**
+
+| Evidencia | De dónde sale | Qué se ve |
+|---|---|---|
+| Ningún índice ayuda a buscar el texto | `EXPLAIN` | Con `LOCATE(LOWER(...))` MySQL lee los productos de todas las categorías y los ordena en una tabla temporal (`Using temporary; Using filesort`); el único índice que usa es el de la categoría. La consulta por id lee 1 fila por la clave primaria (`const`). |
+| La búsqueda se lleva casi todo el tiempo de MySQL | `performance_schema`, 320 usuarios | 77 % del tiempo total con el 35 % de las peticiones. De media 27,7 ms y 3.100 filas leídas, frente a 0,6 ms y 1 fila por id. |
+| La consulta por id no es lenta, espera | Comparar MySQL con JMeter | MySQL la resuelve en 0,6 ms, pero el usuario espera 81 ms de media. |
+| Se espera por una conexión | Registro del servicio (volcado de hilos, `kill -3`) | De los 200 hilos de Tomcat, 53 estaban parados en `HikariPool.getConnection`. El servicio usa el máximo por defecto de HikariCP: 10 conexiones. |
+| La CPU se satura | `docker stats`, primer escalón de 320 | MySQL 181 % y el servicio 171 % de media, con picos de 315 y 420 %, sobre 4 núcleos (400 %) que también usa JMeter. |
+
+**Comprobación:** se repitió el escalón de 320 usuarios quitando solo las búsquedas
+(`BUSQUEDA=0`):
+
+| 320 usuarios | GET por id · media | GET por id · p95 | POST · p95 | CPU de MySQL (media) | Hilos esperando conexión |
+|---|---|---|---|---|---|
+| Con búsquedas | 81 ms | **355 ms** | 389 ms | 136 % | 53 |
+| Sin búsquedas | 7 ms | **22 ms** | 54 ms | 38 % | 0 |
+
+Sin búsquedas se atienden incluso más peticiones (289 por segundo frente a 264) y la
+consulta por id vuelve a cumplir de sobra. En un ensayo anterior sin búsquedas hubo
+dos parones sueltos que también subieron el p95, así que influye además el propio
+equipo; fuera de ellos respondía en unos 10 ms.
+
+**Qué se podría mejorar:** paginar el listado, que ahora devuelve los 2.000
+productos de golpe (unos 650 kB), y usar un índice de texto (`FULLTEXT`) en la
+búsqueda. Subir el número de conexiones no bastaría, porque la CPU ya está al
+límite. No se cambia ahora: con los 20 usuarios previstos hay margen de sobra, y la
+paginación cambiaría el contrato de la API que usan los demás grupos.
